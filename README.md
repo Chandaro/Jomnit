@@ -70,12 +70,12 @@ Real crashes are dangerous to record, so the training data comes from a physics 
 
 <table>
 <tr>
-<td width="50%"><img src="media/sim_ride_behind.gif" alt="riding"><br><sub>Red laterite road: a wrong-way motorbike, then a wooden plank bridge (2× speed).</sub></td>
-<td width="50%"><img src="media/sim_sidecam.gif" alt="side camera"><br><sub>Side camera: two people on a 125 cc bike, an animal steps out, and they go down at the junction.</sub></td>
+<td width="50%"><img src="media/sim_ride_behind.gif" alt="riding"><br><sub>Wet red laterite road: another motorbike overtakes on the left, then the scooter crosses a wooden plank bridge (2× speed).</sub></td>
+<td width="50%"><img src="media/sim_sidecam.gif" alt="side camera"><br><sub>Side camera: two people on a 125 cc bike ride past an animal crossing the dirt road, then lose grip where it meets the asphalt and fall on their side (lowside, 1.8× speed).</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="media/sim_showroom.jpg" alt="bike types"><br><sub>Five bike types, each with its own geometry, mass and power.</sub></td>
-<td width="50%"><img src="media/sim_cambodia_road.jpg" alt="road"><br><sub>Wet asphalt with a crumbling edge and laterite shoulder.</sub></td>
+<td width="50%"><img src="media/sim_showroom.jpg" alt="bike types"><br><sub>The five bike types, left to right: adventure, cruiser, sport, 125 cc commuter, scooter. Each has its own geometry, mass and power.</sub></td>
+<td width="50%"><img src="media/sim_cambodia_road.jpg" alt="road"><br><sub>Wet asphalt road with red laterite shoulders; a 125 cc bike carrying a box of cargo.</sub></td>
 </tr>
 </table>
 
