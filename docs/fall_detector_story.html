@@ -1,0 +1,567 @@
+<meta charset="utf-8">
+<title>Inside the Moto Fall Detector</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one readable column of numbered chapters, each with a figure you can touch. Red-dirt (laterite) accent for Cambodian roads. */
+:root {
+  --bg: #f3f4f2; --panel: #ffffff; --ink: #16191d; --muted: #5d636b; --rule: #dfe2e0; --soft: #eceeec;
+  --accent: #b8492a;        /* laterite red */
+  --data: #2c6aa6;          /* sensor traces */
+  --ok: #1f8a4c; --warn: #c98a00; --bad: #c0392b;
+  --display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121416; --panel: #1b1e21; --ink: #eef0ef; --muted: #9aa1a8; --rule: #2c3034; --soft: #23272b;
+    --accent: #e0714c; --data: #6ea8e0; --ok: #43b874; --warn: #e0ad2e; --bad: #ec6a5a; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #121416; --panel: #1b1e21; --ink: #eef0ef; --muted: #9aa1a8; --rule: #2c3034; --soft: #23272b;
+  --accent: #e0714c; --data: #6ea8e0; --ok: #43b874; --warn: #e0ad2e; --bad: #ec6a5a; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); margin: 0; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; letter-spacing: -0.01em; margin: 0; }
+h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.05; font-weight: 800; }
+h2 { font-size: 26px; line-height: 1.2; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+.lead { font-size: 19px; color: var(--muted); margin-top: 14px; }
+.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+section { margin-top: 64px; display: grid; gap: 14px; }
+.chapter { display: flex; align-items: baseline; gap: 12px; }
+.chapter .n { font: 700 14px var(--mono); color: var(--accent); min-width: 28px; }
+.fig { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; display: grid; gap: 12px; min-width: 0; align-content: start; }
+.cap { font-size: 13px; color: var(--muted); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
+ul.plain { margin: 0; padding-left: 20px; max-width: 65ch; } ul.plain li { margin: 4px 0; }
+.stat b { display: block; font: 800 30px/1.1 var(--display); }
+.stat span { font-size: 13px; color: var(--muted); }
+canvas { width: 100%; display: block; }
+button, .seg button { font: 600 14px var(--body); color: var(--ink); background: var(--soft); border: 1px solid var(--rule); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button.go { background: var(--accent); border-color: var(--accent); color: #fff; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.pill { display: inline-block; font: 600 12px var(--mono); padding: 3px 9px; border-radius: 999px; color: #fff; }
+.pill.ok { background: var(--ok); } .pill.bad { background: var(--bad); } .pill.warn { background: var(--warn); }
+.votes { display: grid; grid-template-columns: repeat(15, 26px); gap: 8px; justify-content: start; }
+@media (max-width: 520px) { .votes { grid-template-columns: repeat(10, 22px); gap: 7px; } }
+.votes i { width: 100%; aspect-ratio: 1; border-radius: 50%; display: block; background: var(--soft); transition: background .25s; }
+.legend-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.dotkey { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kv div { background: var(--soft); border-radius: 10px; padding: 10px 12px; }
+.kv b { display: block; font: 600 18px var(--mono); }
+.kv span { font-size: 12px; color: var(--muted); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 560px; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+tr.ours td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+svg text { font-family: var(--body); }
+.note { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--muted); font-size: 15px; max-width: 65ch; }
+footer { margin-top: 64px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 18px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Moto Fall Alert · how it works</div>
+  <h1 style="margin-top:12px">Inside the Moto Fall Detector</h1>
+  <p class="lead">A small sensor on the bike, a phone in your pocket, and a model that tells a real fall from a pothole. This page follows it from the first idea to the Telegram message your family receives.</p>
+
+  <div class="fig" style="margin-top:28px">
+    <div class="scroll"><svg id="pipeline" viewBox="0 0 820 150" style="min-width:640px; width:100%"></svg></div>
+    <div class="cap">The whole system in one line. Each step is a chapter below.</div>
+  </div>
+
+  <!-- 1 -->
+  <section>
+    <div class="chapter"><span class="n">01</span><h2>The problem: a fall and a pothole both feel like a hard shake</h2></div>
+    <p>The sensor (MPU6050) on the board measures 6 numbers, 200 times a second: how hard the bike is <b>pushed</b> forward, sideways and up-down, and how fast it <b>turns</b> around the same three directions. Standing still, it only feels gravity.</p>
+    <p>A big pothole and a crash both make a sudden spike. The difference is what happens <i>after</i>: after a pothole the bike is still upright; after a fall it lies on its side.</p>
+    <div class="fig">
+      <div class="grid2">
+        <div><h3>Big pothole (normal ride)</h3><canvas id="cmpPothole" height="190"></canvas></div>
+        <div><h3>Low-side crash</h3><canvas id="cmpCrash" height="190"></canvas></div>
+      </div>
+      <div class="cap">Real simulated rides, 6 seconds around the event. Blue: shaking (g). Red: lean angle (0° upright, 90° on its side). Both spike, only the crash stays leaned over.</div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <div class="chapter"><span class="n">02</span><h2>Why a simulator, not real crashes</h2></div>
+    <p>A model learns from examples, and it needs thousands of crashes. Crashing real motorbikes thousands of times is dangerous and expensive, and nobody has recorded crash data on Cambodian roads. So we built a virtual world and crashed virtual bikes in it, the way pilots train in a flight simulator.</p>
+    <div class="grid3">
+      <div class="fig"><h3>The bike</h3><p class="cap">Weight, wheels, tyre grip, steering, suspension. Scooter, 125 cc commuter, bigger bikes, passenger or cargo.</p></div>
+      <div class="fig"><h3>The rider</h3><p class="cap">Steers, brakes, follows the road, reacts to danger, sometimes too late.</p></div>
+      <div class="fig"><h3>Cambodian roads</h3><p class="cap">Raised national roads, red laterite with ripples and ruts, village concrete, potholes, floods, plank bridges, rail crossings, wet and dry.</p></div>
+      <div class="fig"><h3>Traffic</h3><p class="cap">Cars, trucks, tuk-tuks, many motorbikes (some on the wrong side), cows and dogs.</p></div>
+      <div class="fig"><h3>Danger on purpose</h3><p class="cap">Too fast in a curve, hidden pothole in a flood, hard braking on dirt, a car turning across, slow tip-over when stopping.</p></div>
+      <div class="fig"><h3>The sensor</h3><p class="cap">Same noise, offsets and limits as a real MPU6050 (±16 g, ±2000 °/s), so virtual data looks like your board's.</p></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <div class="chapter"><span class="n">03</span><h2>Thousands of rides, with an answer key</h2></div>
+    <p>Because it is a simulation, we know exactly when each crash starts. That is the answer key the model learns from.</p>
+    <div class="fig">
+      <canvas id="labels" height="150"></canvas>
+      <div class="row cap">
+        <span><span class="pill ok">normal</span> before the crash</span>
+        <span><span class="pill warn">skipped</span> first 0.5 s of the crash (could go either way, so not used)</span>
+        <span><span class="pill bad">fall</span> from 0.5 s after the crash starts</span>
+      </div>
+    </div>
+    <div class="grid3">
+      <div class="fig stat"><b class="num">6,000</b><span>training and test rides: 4,000 Cambodian + 2,000 general roads, 30 to 50 s each</span></div>
+      <div class="fig stat"><b class="num">3,000</b><span>extra rides kept aside to find the model's hardest cases (chapter 7)</span></div>
+      <div class="fig stat"><b class="num">80 / 20</b><span>split by whole ride: 4 of 5 rides to learn from, 1 of 5 kept unseen for testing</span></div>
+    </div>
+    <p class="cap">Crash rides where the bike ended upright are left out: they are not a clean example of "fallen".</p>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <div class="chapter"><span class="n">04</span><h2>From 200 readings to 32 numbers</h2></div>
+    <p>Every 0.1 s, the phone looks back at the last 1 second (200 readings) and writes down 32 summary numbers: for each of the 6 values its average, jumpiness, lowest and highest, plus total shaking, total spinning and the lean angle. Like a doctor noting "average, highest and lowest pulse" instead of every heartbeat.</p>
+    <div class="fig">
+      <div class="row"><button id="exCrash" class="on">Crash ride</button><button id="exPothole">Pothole ride</button></div>
+      <canvas id="explorer" height="200"></canvas>
+      <input type="range" id="scrub" min="0" max="100" value="80" aria-label="Moment in the ride">
+      <div class="kv" id="kv"></div>
+      <div class="legend-row cap"><span><i class="dotkey" style="background:var(--accent)"></i>lean angle</span><span><i class="dotkey" style="background:var(--data)"></i>shaking</span><span>Dashed line: crash starts</span></div>
+      <div class="cap">Drag the slider to move the 1-second window. The boxes show 4 of its 32 numbers.</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <div class="chapter"><span class="n">05</span><h2>Choosing the model</h2></div>
+    <p>We needed a "brain" that is small enough for a phone and even the chip, fast enough to answer 10 times a second on battery, works with summary numbers, learns from simulated data, and can be checked by a person. We tried five options on the same rides, all judged with the same "must stay down" rule from chapter 8.</p>
+    <div class="fig">
+      <div class="scroll"><table id="cmpTable"></table></div>
+      <div class="cap" id="cmpCap"></div>
+    </div>
+    <p><b>What the test showed.</b> In simulation, every option caught every crash with no false alarms, because the "bike must stay down" check does a lot of the work. The difference is in the single moments, which is our safety margin for messier real-world data:</p>
+    <ul class="plain" id="cmpWhy">
+      <li><b>Lean-angle rule</b> (no learning): never calls a normal moment a fall, but misses 12% of fall moments and is the slowest to alarm (1.9 s).</li>
+      <li><b>Straight-line model</b> and <b>one decision tree</b>: catch the fall moments, but about 1 in 10 of their "fall" answers is wrong. On real roads that means more near-alarms.</li>
+      <li><b>Random forest, 30 trees</b>: 97% of its "fall" answers are right and it catches 98% of fall moments. 30 trees vote, so one tree's mistake is outvoted. Still small and fast. <b>Our choice.</b></li>
+      <li><b>Big forest, 150 trees</b>: a little better again, but 13 times larger. Too big for the chip, and the gain is small.</li>
+    </ul>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <div class="chapter"><span class="n">06</span><h2>How the forest decides: 30 trees vote</h2></div>
+    <p>Each tree is a game of questions the computer found by itself from the rides. Here are the first questions of one real tree from the model in your phone:</p>
+    <div class="fig">
+      <div class="scroll"><svg id="tree" viewBox="0 0 820 300" style="min-width:680px; width:100%"></svg></div>
+      <div class="cap">"Yes" goes left, "No" goes right. The percentage is how many of the training moments that end up there were falls (each tree asks up to 10 questions; only the first 3 are drawn).</div>
+    </div>
+    <div class="fig">
+      <div class="row" style="justify-content:space-between">
+        <div><h3 id="voteTitle">The vote</h3><div class="cap" id="voteCap"></div></div>
+        <div style="text-align:right"><div class="num" style="font:800 40px var(--display)" id="voteScore">0.00</div><div class="cap">fall score</div></div>
+      </div>
+      <div class="votes" id="votes"></div>
+      <div class="row cap"><span><i class="dotkey" style="background:var(--bad)"></i>says "fall"</span><span><i class="dotkey" style="background:var(--ok)"></i>says "no fall"</span><span>Stronger colour: that tree is surer.</span></div>
+      <div class="cap">Each dot is one tree. The fall score is the average of all 30 answers. Pick the moment with the slider in chapter 4.</div>
+    </div>
+    <p>What the trees rely on most:</p>
+    <div class="fig"><canvas id="imp" height="220"></canvas></div>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <div class="chapter"><span class="n">07</span><h2>Training: how the forest learned</h2></div>
+    <div class="fig">
+      <div class="scroll"><svg id="trainFlow" viewBox="0 0 820 170" style="min-width:680px; width:100%"></svg></div>
+    </div>
+    <ul class="plain">
+      <li><b>Cut into moments.</b> Every training ride becomes hundreds of 1-second moments, one every 0.1 s.</li>
+      <li><b>Twice, with a different sensor.</b> Each training ride is replayed twice with different sensor noise and offsets, so the model does not depend on one perfect sensor.</li>
+      <li><b>Fair balance.</b> Falls are only about 4% of moments, so falls count more during training. Otherwise the model could ignore them and still look 96% right.</li>
+      <li><b>Learn.</b> 30 trees, up to 10 questions deep, each needing at least 20 examples behind every answer (stops it from memorising single rides).</li>
+      <li><b>Extra practice on hard cases.</b> The first model scored 3,000 separate rides. The 15% it found hardest (normal rides that looked closest to a fall, crashes caught late) were added, 3 sensor variations each, and the model was trained again.</li>
+    </ul>
+  </section>
+
+  <!-- 8 -->
+  <section>
+    <div class="chapter"><span class="n">08</span><h2>From a score to a decision: two checks</h2></div>
+    <p>One high score is not an alarm. A fall is confirmed only when both happen:</p>
+    <ul class="plain">
+      <li><b>Trigger:</b> the score is above 0.5 three times in a row (0.3 s).</li>
+      <li><b>Confirm:</b> within 4 s, the bike leans over 55° for a full second.</li>
+    </ul>
+    <div class="fig">
+      <div class="row"><button id="rpCrash" class="on">Crash ride</button><button id="rpPothole">Pothole ride</button><button id="rpPlay" class="go">Play</button><span class="cap" id="rpStatus"></span></div>
+      <canvas id="replay" height="230"></canvas>
+      <div class="legend-row cap"><span><i class="dotkey" style="background:var(--data)"></i>fall score (top, line at 0.5)</span><span><i class="dotkey" style="background:var(--accent)"></i>lean angle (bottom, line at 55°)</span><span>Dashed line: crash starts</span></div>
+      <div class="cap">Press Play. Watch the trigger (3 high scores in a row), then the check that the bike stays leaned over 55° for 1 second.</div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section>
+    <div class="chapter"><span class="n">09</span><h2>Testing on rides it had never seen</h2></div>
+    <div class="grid3" id="tests">
+      <div class="fig stat"><b class="num">348 / 348</b><span>crashes confirmed in the unseen test rides</span></div>
+      <div class="fig stat"><b class="num">0 / 848</b><span>false alarms in unseen normal rides</span></div>
+      <div class="fig stat"><b class="num">1.7 s</b><span>median time from crash start to confirmed fall</span></div>
+      <div class="fig stat"><b class="num">12 / 12</b><span>crashes in 40 brand-new Cambodian rides start the phone's alarm, 0 false alarms</span></div>
+      <div class="fig stat"><b class="num">&lt; 0.000001</b><span>difference between phone, chip, Python and browser answers</span></div>
+      <div class="fig stat"><b class="num">166 KB</b><span>model size, smaller than one phone photo</span></div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <div class="chapter"><span class="n">10</span><h2>On a real ride</h2></div>
+    <div class="fig">
+      <div class="scroll"><svg id="ride" viewBox="0 0 820 180" style="min-width:680px; width:100%"></svg></div>
+      <div class="cap">With the default settings, your family gets a message about 45 seconds after a fall if you do not answer.</div>
+    </div>
+    <ul class="plain">
+      <li><b>Calibrate once:</b> the sensor can sit at any angle; the phone turns its numbers into the bike's directions.</li>
+      <li><b>Armed only when upright:</b> protection switches on once the bike has been upright for half a second, so a sensor lying on a table never alarms.</li>
+      <li><b>Quiet wait (15 s):</b> the phone only vibrates. Stand the bike back up (upright for 2 s) and nothing rings. A quick bounce during the fall does not count.</li>
+      <li><b>Siren (30 s):</b> loud alarm, flashlight and a big I'm OK button, even on the lock screen.</li>
+      <li><b>Telegram:</b> no answer sends your name and a Google Maps link to your family group.</li>
+    </ul>
+  </section>
+
+  <!-- 11 -->
+  <section>
+    <div class="chapter"><span class="n">11</span><h2>What real testing taught us</h2></div>
+    <div class="grid2">
+      <div class="fig"><h3>A sensor on a desk looks fallen</h3><p class="cap">Lying on its side, it alarmed at once. Now protection only starts after the bike has been upright.</p></div>
+      <div class="fig"><h3>A wrong start-up offset</h3><p class="cap">Switched on while moving, the sensor took the movement as its offset and read about 40 °/s of false spinning. Fixed on the board, and the phone re-measures whenever the sensor is still.</p></div>
+      <div class="fig"><h3>"Too quick to ring"</h3><p class="cap">Small drops you recover from rang the siren. The 15-second quiet wait fixed it.</p></div>
+      <div class="fig"><h3>Full live test</h3><p class="cap">Short drop, stood back up: no sound. Left lying: siren, then the Telegram message arrived in the family group.</p></div>
+      <div class="fig"><h3>"It stopped alarming"</h3><p class="cap">Protection waited for 2 full seconds upright. In quick tests the sensor was stood up for about 1 second and then tipped, so the alarm never switched on. Now half a second is enough: both tip-overs in that recording start the alarm, and in simulation 12 of 12 crashes do (before: 11).</p></div>
+      <div class="fig"><h3>A bounce must not cancel a fall</h3><p class="cap">With the faster switch-on, a bike bouncing upright for a moment during a fall could have cancelled the alarm. So cancelling still needs 2 seconds upright: only really standing the bike back up counts.</p></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section>
+    <div class="chapter"><span class="n">12</span><h2>Limits and next steps</h2></div>
+    <ul class="plain">
+      <li><b>Learned from simulated crashes only.</b> Real crashes may look a bit different. The phone saves every ride; real recordings are how we check and retrain it.</li>
+      <li><b>Detects a bike that falls and stays down.</b> If the rider is thrown off but the bike stays upright, it will not know.</li>
+      <li><b>A test project, not a certified safety device.</b> Test it safely first, for example a slow tip-over of the parked bike onto a mat.</li>
+    </ul>
+    <p class="note">In one sentence: we built a virtual Cambodia, crashed thousands of virtual motorbikes in it, taught a forest of 30 question-asking trees what a fall feels like, double-checked with "the bike must stay down", and put it in your phone, where it listens to the sensor and tells your family on Telegram if you fall and do not answer.</p>
+  </section>
+
+  <footer>Figures use real simulated rides and the exact model file inside the Moto Fall Alert app (fall_model.bin, 30 trees).</footer>
+</div>
+
+<script src="story_data.js"></script>
+<script>
+"use strict";
+const S = window.STORY;
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = "http://www.w3.org/2000/svg";
+
+function svgEl(parent, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+
+function canvas(id) {
+  const c = $(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute("height");
+  c.width = w * dpr; c.height = h * dpr; c.style.height = h + "px";
+  const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  x.font = "12px Inter, system-ui"; return { x, w, h };
+}
+
+/* ---------- pipeline ---------- */
+function pipeline() {
+  const s = $("pipeline"); s.innerHTML = "";
+  const steps = [["Sensor", "6 numbers, 200/s"], ["Phone", "Bluetooth"], ["32 numbers", "every 0.1 s"], ["30 trees vote", "fall score"], ["Two checks", "trigger + lying"], ["Alarm", "quiet, siren, Telegram"]];
+  const w = 118, gap = (820 - steps.length * w) / (steps.length - 1);
+  steps.forEach(([a, b], i) => {
+    const x = i * (w + gap);
+    svgEl(s, "rect", { x, y: 30, width: w, height: 86, rx: 12, fill: i === 3 ? css("--accent") : css("--soft"), stroke: css("--rule") });
+    svgEl(s, "text", { x: x + w / 2, y: 66, "text-anchor": "middle", "font-weight": 700, "font-size": 14, fill: i === 3 ? "#fff" : css("--ink") }, a);
+    svgEl(s, "text", { x: x + w / 2, y: 88, "text-anchor": "middle", "font-size": 11.5, fill: i === 3 ? "#fff" : css("--muted") }, b);
+    svgEl(s, "text", { x: x + w / 2, y: 18, "text-anchor": "middle", "font-size": 11, "font-family": "JetBrains Mono, monospace", fill: css("--accent") }, ["01", "10", "04", "05–06", "08", "10"][i]);
+    if (i < steps.length - 1) {
+      svgEl(s, "line", { x1: x + w + 4, y1: 73, x2: x + w + gap - 6, y2: 73, stroke: css("--muted"), "stroke-width": 1.6 });
+      svgEl(s, "path", { d: `M${x + w + gap - 6},73 l-6,-4 v8 z`, fill: css("--muted") });
+    }
+  });
+  svgEl(s, "text", { x: 410, y: 142, "text-anchor": "middle", "font-size": 12, fill: css("--muted") }, "Numbers above each box: the chapter that explains it");
+}
+
+/** moving average, so the lean line reads as one clear line */
+function smooth(a, k) {
+  return a.map((_, i) => { let s = 0, n = 0; for (let j = Math.max(0, i - k); j <= Math.min(a.length - 1, i + k); j++) { s += a[j]; n++; } return s / n; });
+}
+
+/* ---------- small two-trace chart ---------- */
+function twoTrace(id, r, t0, t1, mark) {
+  const { x, w, h } = canvas(id), L = 34, R = 34, T = 12, B = 24;
+  const X = (t) => L + (t - t0) / (t1 - t0) * (w - L - R);
+  const Ya = (v) => T + (1 - Math.min(v, 4) / 4) * (h - T - B);
+  const Yl = (v) => T + (1 - Math.min(v, 120) / 120) * (h - T - B);
+  x.strokeStyle = css("--rule"); x.fillStyle = css("--muted");
+  for (const v of [0, 55, 90]) { x.beginPath(); x.moveTo(L, Yl(v)); x.lineTo(w - R, Yl(v)); x.stroke(); x.fillText(v + "°", w - R + 4, Yl(v) + 4); }
+  for (const v of [1, 2, 4]) x.fillText(v + "g", 4, Ya(v) + 4);
+  for (let t = Math.ceil(t0); t <= t1; t++) x.fillText(t.toFixed(0) + "s", X(t) - 8, h - 6);
+  const draw = (arr, Y, color, width, alpha) => {
+    x.globalAlpha = alpha; x.strokeStyle = color; x.lineWidth = width; x.lineJoin = "round"; x.beginPath(); let first = true;
+    arr.forEach((v, i) => { const t = i * r.dt; if (t < t0 || t > t1) return; first ? x.moveTo(X(t), Y(v)) : x.lineTo(X(t), Y(v)); first = false; });
+    x.stroke(); x.lineWidth = 1; x.globalAlpha = 1;
+  };
+  draw(r.shake, Ya, css("--data"), 1.2, 0.55);     // shaking: light, behind
+  draw(smooth(r.lean, 3), Yl, css("--accent"), 2.6, 1);   // lean angle: the line that tells the story
+  if (mark !== undefined) { x.strokeStyle = css("--ink"); x.setLineDash([4, 4]); x.beginPath(); x.moveTo(X(mark), T); x.lineTo(X(mark), h - B); x.stroke(); x.setLineDash([]); }
+}
+
+function compareFig() {
+  const p = S.pothole; let k = 0; p.shake.forEach((v, i) => { if (v > p.shake[k]) k = i; });
+  const tp = k * p.dt;
+  twoTrace("cmpPothole", p, tp - 2, tp + 4, tp);
+  const c = S.crash;
+  twoTrace("cmpCrash", c, c.crashT - 2, c.crashT + 4, c.crashT);
+}
+
+/* ---------- answer key ---------- */
+function labelsFig() {
+  const c = S.crash, { x, w, h } = canvas("labels"), L = 10, R = 10, T = 10, B = 40;
+  const t0 = c.crashT - 5, t1 = c.crashT + 5, X = (t) => L + (t - t0) / (t1 - t0) * (w - L - R);
+  const band = (a, b, col) => { x.fillStyle = col; x.fillRect(X(a), h - B + 8, X(b) - X(a), 14); };
+  band(t0, c.crashT, css("--ok")); band(c.crashT, c.crashT + 0.5, css("--warn")); band(c.crashT + 0.5, t1, css("--bad"));
+  const Y = (v) => T + (1 - Math.min(v, 120) / 120) * (h - B - T - 4);
+  x.strokeStyle = css("--accent"); x.lineWidth = 2; x.beginPath();
+  c.lean.forEach((v, i) => { const t = i * c.dt; if (t < t0 || t > t1) return; x.lineTo(X(t), Y(v)); }); x.stroke(); x.lineWidth = 1;
+  x.fillStyle = css("--muted"); x.fillText("lean angle", L + 2, T + 10);
+  x.fillStyle = css("--ink"); x.fillText("crash starts", X(c.crashT) + 4, T + 10);
+  x.strokeStyle = css("--ink"); x.setLineDash([4, 4]); x.beginPath(); x.moveTo(X(c.crashT), T); x.lineTo(X(c.crashT), h - B + 22); x.stroke(); x.setLineDash([]);
+  x.fillStyle = css("--muted"); for (let t = Math.ceil(t0); t <= t1; t += 2) x.fillText((t - c.crashT).toFixed(0) + " s", X(t) - 8, h - 4);
+}
+
+/* ---------- explorer + votes ---------- */
+let exRide = "crash";
+function explorer() {
+  const r = S[exRide], { x, w, h } = canvas("explorer"), L = 34, R = 34, T = 12, B = 24;
+  const T1 = r.lean.length * r.dt, X = (t) => L + t / T1 * (w - L - R);
+  const k = Math.round(+$("scrub").value / 100 * (r.dec.length - 1)), d = r.dec[k];
+  const Ya = (v) => T + (1 - Math.min(v, 4) / 4) * (h - T - B), Yl = (v) => T + (1 - Math.min(v, 120) / 120) * (h - T - B);
+  const line = (arr, Y, col, wd, al) => { x.globalAlpha = al; x.strokeStyle = col; x.lineWidth = wd; x.lineJoin = "round"; x.beginPath(); arr.forEach((v, i) => i ? x.lineTo(X(i * r.dt), Y(v)) : x.moveTo(X(0), Y(v))); x.stroke(); x.lineWidth = 1; x.globalAlpha = 1; };
+  line(r.shake, Ya, css("--data"), 1, 0.45); line(smooth(r.lean, 3), Yl, css("--accent"), 2.4, 1);
+  // the 1-second window, drawn on top so it is easy to see
+  const wx = X(d.t - 1), ww = Math.max(6, X(d.t) - X(d.t - 1));
+  x.fillStyle = css("--ink"); x.globalAlpha = 0.14; x.fillRect(wx, T, ww, h - T - B); x.globalAlpha = 1;
+  x.strokeStyle = css("--ink"); x.lineWidth = 2; x.strokeRect(wx, T, ww, h - T - B); x.lineWidth = 1;
+  x.fillStyle = css("--ink"); x.font = "600 12px Inter, system-ui"; x.fillText("1 s", wx + ww / 2 - 8, T + 14); x.font = "12px Inter, system-ui";
+  x.fillStyle = css("--muted"); for (let t = 0; t <= T1; t += 10) x.fillText(t + "s", X(t) - 6, h - 6);
+  x.fillText("90°", w - R + 4, Yl(90) + 4); x.fillText("2g", 6, Ya(2) + 4);
+  if (r.crashT >= 0) { x.strokeStyle = css("--ink"); x.setLineDash([4, 4]); x.beginPath(); x.moveTo(X(r.crashT), T); x.lineTo(X(r.crashT), h - B); x.stroke(); x.setLineDash([]); }
+  $("kv").innerHTML = [["lean angle", d.lean.toFixed(0) + "°"], ["strongest shake", d.shake.toFixed(2) + " g"], ["fastest spin", d.spin.toFixed(0) + " °/s"], ["average up-down push", d.up.toFixed(2) + " g"]]
+    .map(([a, b]) => `<div><b>${b}</b><span>${a}</span></div>`).join("");
+  votes(d, r);
+}
+
+function votes(d, r) {
+  const dots = $("votes");
+  if (!dots.children.length) for (let i = 0; i < 30; i++) dots.appendChild(document.createElement("i"));
+  const red = css("--bad"), green = css("--ok"), soft = css("--soft");
+  d.v.forEach((p, i) => {
+    const el = dots.children[i];
+    // red = says "fall", green = says "no fall"; the stronger the colour, the surer that tree is
+    const sure = Math.abs(p - 0.5) * 2;
+    el.style.background = `color-mix(in srgb, ${p > 0.5 ? red : green} ${Math.round(35 + 65 * sure)}%, ${soft})`;
+    el.title = `tree ${i + 1}: ${(p * 100).toFixed(0)}% fall`;
+  });
+  const n = d.v.filter((p) => p > 0.5).length;
+  $("voteScore").textContent = d.s.toFixed(2);
+  $("voteScore").style.color = d.s > 0.5 ? red : css("--ok");
+  $("voteTitle").textContent = `${n} of 30 trees say "fall"`;
+  $("voteCap").textContent = `${r.label}, at ${d.t.toFixed(1)} s` + (r.crashT >= 0 ? ` (${(d.t - r.crashT >= 0 ? "+" : "") + (d.t - r.crashT).toFixed(1)} s from crash start)` : "");
+}
+
+/* ---------- tree ---------- */
+function treeFig() {
+  const s = $("tree"); s.innerHTML = "";
+  const W = 820, levelY = [30, 120, 210], leafY = 280;
+  const num = (v) => (Math.abs(v) >= 10 ? Math.round(v) : +v.toFixed(2)).toString();
+  const short = (q) => q.replace(/^how jumpy the (.*) is$/, "$1 jumpiness");   // keeps the boxes narrow
+  const fmt = (n) => `${short(n.q)} below ${num(n.thr)}${n.unit === "°" ? "°" : " " + n.unit}?`;
+  function node(n, x0, x1, lvl) {
+    const cx = (x0 + x1) / 2;
+    if (n.leaf !== undefined || lvl === 3) {
+      const p = n.leaf ?? n.p, col = p > 0.5 ? css("--bad") : css("--ok");
+      svgEl(s, "rect", { x: cx - 34, y: leafY - 18, width: 68, height: 26, rx: 13, fill: col });
+      svgEl(s, "text", { x: cx, y: leafY, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#fff" }, Math.round(p * 100) + "% fall");
+      return;
+    }
+    const y = levelY[lvl], bw = Math.min(x1 - x0 - 10, 250);
+    svgEl(s, "rect", { x: cx - bw / 2, y: y - 18, width: bw, height: 34, rx: 8, fill: css("--soft"), stroke: css("--rule") });
+    svgEl(s, "text", { x: cx, y: y + 4, "text-anchor": "middle", "font-size": lvl === 2 ? 10.5 : 12, "font-weight": 600, fill: css("--ink") }, fmt(n));
+    const mid = cx, ny = lvl < 2 ? levelY[lvl + 1] - 18 : leafY - 18;
+    [[n.yes, x0, mid, "yes"], [n.no, mid, x1, "no"]].forEach(([c, a, b, lab]) => {
+      const tx = (a + b) / 2;
+      svgEl(s, "line", { x1: cx, y1: y + 16, x2: tx, y2: ny, stroke: css("--muted") });
+      svgEl(s, "text", { x: (cx + tx) / 2 + (lab === "yes" ? -14 : 14), y: (y + 16 + ny) / 2, "text-anchor": "middle", "font-size": 11, fill: css("--muted") }, lab);
+      node(c, a, b, lvl + 1);
+    });
+  }
+  node(S.tree, 0, W, 0);
+}
+
+/* ---------- importance ---------- */
+function impFig() {
+  const { x, w, h } = canvas("imp"), L = 190, R = 50, rows = S.importance, rh = (h - 10) / rows.length, max = rows[0].share;
+  rows.forEach((r, i) => {
+    const y = 6 + i * rh;
+    x.fillStyle = css("--ink"); x.fillText(r.name, 0, y + rh / 2 + 4);
+    x.fillStyle = i < 3 ? css("--accent") : css("--data");
+    x.fillRect(L, y + 5, (w - L - R) * r.share / max, rh - 10);
+    x.fillStyle = css("--muted"); x.fillText((r.share * 100).toFixed(0) + "%", L + (w - L - R) * r.share / max + 6, y + rh / 2 + 4);
+  });
+}
+
+/* ---------- comparison ---------- */
+function compareTable() {
+  const c = S.compare;
+  if (!c) { $("cmpTable").innerHTML = "<tr><td>Comparison not run yet.</td></tr>"; return; }
+  const rows = c.models.map((m) => `<tr class="${m.name.includes("our choice") ? "ours" : ""}">
+    <td><b>${m.name}</b></td>
+    <td class="num">${m.detected} / ${m.crashes}</td>
+    <td class="num">${m.falseAlarms} / ${m.normals}</td>
+    <td class="num">${m.medianDelayS === null ? "–" : m.medianDelayS + " s"}</td>
+    <td class="num">${m.nodes ? m.sizeKB + " KB" : "tiny"}</td>
+    <td class="num">${m.f1.toFixed(2)}</td></tr>`).join("");
+  $("cmpTable").innerHTML = `<tr><th>Model</th><th>Crashes caught</th><th>False alarms</th><th>Alarm after crash</th><th>Size</th><th>Moment score*</th></tr>` + rows;
+  $("cmpCap").textContent = `A separate comparison: the same ${c.meta.trainRides.toLocaleString()} training rides and ${c.meta.testRides} unseen test rides for every option (a smaller run than the final model, so sizes are smaller than the 166 KB in the app). *Moment score (F1): how well single 1-second moments are labelled, 1.00 is perfect.`;
+}
+
+/* ---------- replay ---------- */
+let rpRide = "crash", rpT = null, rpTimer = null;
+function replayDraw() {
+  const r = S[rpRide], { x, w, h } = canvas("replay"), L = 34, R = 10, mid = h / 2;
+  const dec = r.dec, T1 = dec[dec.length - 1].t, X = (t) => L + t / T1 * (w - L - R);
+  const upto = rpT === null ? T1 : rpT;
+  const Ys = (v) => 10 + (1 - v) * (mid - 24), Yl = (v) => mid + 8 + (1 - Math.min(v, 120) / 120) * (mid - 30);
+  x.strokeStyle = css("--rule");
+  x.beginPath(); x.moveTo(L, Ys(0.5)); x.lineTo(w - R, Ys(0.5)); x.stroke();
+  x.beginPath(); x.moveTo(L, Yl(55)); x.lineTo(w - R, Yl(55)); x.stroke();
+  x.fillStyle = css("--muted"); x.fillText("0.5", 6, Ys(0.5) + 4); x.fillText("55°", 4, Yl(55) + 4);
+  x.fillText("fall score", L + 4, 20); x.fillText("lean angle", L + 4, mid + 20);
+  for (let t = 0; t <= T1; t += 10) x.fillText(t + "s", X(t) - 6, h - 4);
+  const line = (key, Y, col) => { x.strokeStyle = col; x.lineWidth = 1.8; x.beginPath(); let f = true; for (const d of dec) { if (d.t > upto) break; f ? x.moveTo(X(d.t), Y(d[key])) : x.lineTo(X(d.t), Y(d[key])); f = false; } x.stroke(); x.lineWidth = 1; };
+  line("s", Ys, css("--data")); line("lean", Yl, css("--accent"));
+  // two checks, same rule as the phone
+  let run = 0, trig = null, lying = 0, conf = null, status = "watching";
+  for (const d of dec) {
+    if (d.t > upto) break;
+    if (trig === null) { run = d.s > 0.5 ? run + 1 : 0; if (run >= 3) { trig = d.t; lying = 0; } }
+    if (trig !== null && conf === null) {
+      lying = d.lean > 55 ? lying + 1 : 0;
+      if (lying >= 10) conf = d.t; else if (d.t - trig > 4) { trig = null; run = 0; }
+    }
+    if (conf !== null) break;
+  }
+  if (trig !== null) { x.fillStyle = css("--warn"); x.beginPath(); x.arc(X(trig), Ys(0.5), 6, 0, 7); x.fill(); x.fillText("trigger", X(trig) + 8, Ys(0.5) - 8); status = "triggered: waiting to see if the bike stays down"; }
+  if (conf !== null) {
+    x.strokeStyle = css("--bad"); x.lineWidth = 2; x.beginPath(); x.moveTo(X(conf), 10); x.lineTo(X(conf), h - 16); x.stroke(); x.lineWidth = 1;
+    x.fillStyle = css("--bad"); x.font = "bold 12px Inter, system-ui"; x.fillText("fall confirmed", Math.min(X(conf) + 6, w - 100), mid); status = `fall confirmed at ${conf.toFixed(1)} s`;
+  }
+  if (r.crashT >= 0) { x.strokeStyle = css("--ink"); x.setLineDash([4, 4]); x.beginPath(); x.moveTo(X(r.crashT), 10); x.lineTo(X(r.crashT), h - 16); x.stroke(); x.setLineDash([]); }
+  if (rpT === null) status = conf !== null ? `fall confirmed ${(conf - (r.crashT >= 0 ? r.crashT : 0)).toFixed(1)} s ${r.crashT >= 0 ? "after the crash started" : ""}` : (trig !== null ? "triggered, but the bike did not stay down: no alarm" : "no alarm: the bike stayed upright");
+  $("rpStatus").textContent = status;
+}
+function play() {
+  clearInterval(rpTimer);
+  const r = S[rpRide], T1 = r.dec[r.dec.length - 1].t, start = Math.max(0, (r.crashT >= 0 ? r.crashT : T1 / 2) - 8);
+  rpT = start;
+  rpTimer = setInterval(() => { rpT += 0.1; if (rpT >= T1) { rpT = null; clearInterval(rpTimer); } replayDraw(); }, 25);
+}
+
+/* ---------- training flow ---------- */
+function trainFig() {
+  const s = $("trainFlow"); s.innerHTML = "";
+  const box = (x, y, w, a, b, hi) => {
+    svgEl(s, "rect", { x, y, width: w, height: 58, rx: 10, fill: hi ? css("--accent") : css("--soft"), stroke: css("--rule") });
+    svgEl(s, "text", { x: x + w / 2, y: y + 25, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: hi ? "#fff" : css("--ink") }, a);
+    svgEl(s, "text", { x: x + w / 2, y: y + 43, "text-anchor": "middle", "font-size": 11, fill: hi ? "#fff" : css("--muted") }, b);
+  };
+  const arrow = (x1, y1, x2, y2) => {
+    svgEl(s, "line", { x1, y1, x2, y2, stroke: css("--muted"), "stroke-width": 1.6 });
+    const a = Math.atan2(y2 - y1, x2 - x1), L = 7;
+    svgEl(s, "path", { d: `M${x2},${y2} L${x2 - L * Math.cos(a - 0.45)},${y2 - L * Math.sin(a - 0.45)} L${x2 - L * Math.cos(a + 0.45)},${y2 - L * Math.sin(a + 0.45)} z`, fill: css("--muted") });
+  };
+  // row 1: data
+  box(0, 10, 140, "6,000 rides", "simulated", false);
+  box(170, 10, 160, "4 of 5 to learn", "about 4,800 rides", false);
+  box(360, 10, 150, "× 2 sensors", "different noise, offsets", false);
+  box(540, 10, 130, "Moments", "1 s, every 0.1 s", false);
+  box(700, 10, 120, "Forest v1", "30 trees", false);
+  arrow(140, 39, 168, 39); arrow(330, 39, 358, 39); arrow(510, 39, 538, 39); arrow(670, 39, 698, 39);
+  // row 2: extra practice, final model, test
+  box(0, 104, 160, "3,000 extra rides", "kept aside", false);
+  box(190, 104, 180, "Hardest 15% (450)", "v1 scores them, × 3 sensors", false);
+  box(400, 104, 160, "Forest v2", "the model in your phone", true);
+  box(590, 104, 230, "Test: 1 of 5 rides, unseen", "1,196 rides, fresh sensor noise", false);
+  arrow(160, 133, 188, 133); arrow(370, 133, 398, 133); arrow(560, 133, 588, 133);
+  arrow(760, 68, 290, 102);
+  svgEl(s, "text", { x: 640, y: 99, "font-size": 11, fill: css("--muted"), "text-anchor": "middle" }, "v1 finds its own hardest cases");
+}
+
+/* ---------- ride timeline ---------- */
+function rideFig() {
+  const s = $("ride"); s.innerHTML = "";
+  const parts = [["Riding", "protected", 120, css("--ok")], ["Fall confirmed", "~1.7 s after crash", 120, css("--bad")], ["Quiet wait", "15 s, vibrate only", 190, css("--warn")], ["Siren + I'm OK", "30 s", 230, css("--bad")], ["Telegram", "location sent", 140, css("--data")]];
+  let x0 = 0;
+  parts.forEach(([a, b, wd, col], i) => {
+    svgEl(s, "rect", { x: x0 + 2, y: 40, width: wd - 6, height: 56, rx: 10, fill: col, opacity: 0.92 });
+    svgEl(s, "text", { x: x0 + wd / 2, y: 66, "text-anchor": "middle", "font-size": 13.5, "font-weight": 700, fill: "#fff" }, a);
+    svgEl(s, "text", { x: x0 + wd / 2, y: 84, "text-anchor": "middle", "font-size": 11.5, fill: "#fff" }, b);
+    x0 += wd;
+  });
+  // what can happen in each step, written under it
+  const note = (cx, lines, col) => lines.forEach((t, i) =>
+    svgEl(s, "text", { x: cx, y: 120 + i * 16, "text-anchor": "middle", "font-size": 11.5, "font-weight": i ? 400 : 600, fill: col }, t));
+  note(60, ["Starts after", "0.5 s upright"], css("--muted"));
+  note(335, ["Stand the bike up (2 s):", "cancelled, nothing rings"], css("--ok"));
+  note(545, ["Tap I'm OK:", "cancelled"], css("--ok"));
+  note(730, ["Name + map link", "to your family group"], css("--muted"));
+  svgEl(s, "text", { x: 0, y: 24, "font-size": 12, fill: css("--muted") }, "Time →");
+}
+
+/* ---------- wire up ---------- */
+function drawAll() { pipeline(); compareFig(); labelsFig(); explorer(); treeFig(); impFig(); trainFig(); replayDraw(); rideFig(); }
+$("scrub").addEventListener("input", explorer);
+$("exCrash").onclick = () => { exRide = "crash"; $("exCrash").classList.add("on"); $("exPothole").classList.remove("on"); explorer(); };
+$("exPothole").onclick = () => { exRide = "pothole"; $("exPothole").classList.add("on"); $("exCrash").classList.remove("on"); explorer(); };
+$("rpCrash").onclick = () => { rpRide = "crash"; rpT = null; clearInterval(rpTimer); $("rpCrash").classList.add("on"); $("rpPothole").classList.remove("on"); replayDraw(); };
+$("rpPothole").onclick = () => { rpRide = "pothole"; rpT = null; clearInterval(rpTimer); $("rpPothole").classList.add("on"); $("rpCrash").classList.remove("on"); replayDraw(); };
+$("rpPlay").onclick = play;
+// start the explorer just after the crash, so the first view shows the trees voting "fall"
+(() => { const r = S.crash, k = r.dec.findIndex((d) => d.t >= r.crashT + 1); $("scrub").value = Math.round(k / (r.dec.length - 1) * 100); })();
+compareTable();
+drawAll();
+let rs; window.addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(drawAll, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+if (document.fonts) document.fonts.ready.then(drawAll);
+</script>

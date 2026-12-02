@@ -1,0 +1,86 @@
+{
+ "meta": {
+  "trainRides": 1440,
+  "testRides": 360,
+  "trainMoments": 539985,
+  "testMoments": 128191,
+  "fallShare": 0.039
+ },
+ "models": [
+  {
+   "name": "Lean-angle rule (no learning)",
+   "precision": 0.998,
+   "recall": 0.878,
+   "f1": 0.934,
+   "crashes": 113,
+   "detected": 113,
+   "normals": 247,
+   "falseAlarms": 0,
+   "medianDelayS": 1.86,
+   "nodes": 0,
+   "sizeKB": 0.0,
+   "microsPerDecision": 8.0,
+   "trainSeconds": 0.0
+  },
+  {
+   "name": "Straight-line model (logistic regression)",
+   "precision": 0.913,
+   "recall": 0.973,
+   "f1": 0.942,
+   "crashes": 113,
+   "detected": 113,
+   "normals": 247,
+   "falseAlarms": 0,
+   "medianDelayS": 1.64,
+   "nodes": 0,
+   "sizeKB": 0.0,
+   "microsPerDecision": 0.2,
+   "trainSeconds": 0.5
+  },
+  {
+   "name": "One decision tree (depth 10)",
+   "precision": 0.879,
+   "recall": 0.979,
+   "f1": 0.927,
+   "crashes": 113,
+   "detected": 113,
+   "normals": 247,
+   "falseAlarms": 0,
+   "medianDelayS": 1.65,
+   "nodes": 281,
+   "sizeKB": 2.5,
+   "microsPerDecision": 0.1,
+   "trainSeconds": 10.9
+  },
+  {
+   "name": "Random forest, 30 trees (our choice)",
+   "precision": 0.974,
+   "recall": 0.98,
+   "f1": 0.977,
+   "crashes": 113,
+   "detected": 113,
+   "normals": 247,
+   "falseAlarms": 0,
+   "medianDelayS": 1.64,
+   "nodes": 7296,
+   "sizeKB": 64.1,
+   "microsPerDecision": 7.1,
+   "trainSeconds": 2.8
+  },
+  {
+   "name": "Big random forest, 150 trees, depth 16",
+   "precision": 0.995,
+   "recall": 0.979,
+   "f1": 0.987,
+   "crashes": 113,
+   "detected": 113,
+   "normals": 247,
+   "falseAlarms": 0,
+   "medianDelayS": 1.64,
+   "nodes": 95266,
+   "sizeKB": 837.3,
+   "microsPerDecision": 12.5,
+   "trainSeconds": 19.6
+  }
+ ]
+}

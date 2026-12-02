@@ -1,0 +1,52 @@
+# Unreal build output and caches
+Binaries/
+Intermediate/
+DerivedDataCache/
+Saved/
+.vs/
+*.sln
+*.VC.db
+
+# Poly Haven assets: downloaded by tools/fetch_assets.py and imported by tools/import_assets.py
+assets_src/
+Content/Assets/
+
+# Generated ride data (gigabytes; regenerate with generate.ps1)
+data/
+*.log
+
+# Large or backup model files (the shipped model is in model_package/ and models/fall_model.h)
+models/*.joblib
+models/*.exe
+models/check_windows.csv
+models_mpy/
+models_v5_backup/
+
+# Backups of the user's old board files (contain Bluetooth pairing keys)
+firmware_ref/
+**/ble_secrets.json
+
+# Android build output and local paths
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/*.log
+*.apk
+*.keystore
+*.jks
+
+# Python / tools
+__pycache__/
+*.pyc
+tools/obj/
+tools/*.exe
+
+# Editor / local
+.claude/
+*.tmp
+
+# Root screenshots (copies are in media/)
+/showroom.png
+/cambodia_view.png
+/PHONE_SETUP.txt

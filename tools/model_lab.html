@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fall Model Tester</title>
+<style>
+:root {
+  --bg: #f4f5f7; --card: #ffffff; --text: #111827; --sub: #6b7280; --line: #e5e7eb; --field: #f9fafb;
+  --green: #16a34a; --red: #dc2626; --blue: #2563eb; --violet: #7c3aed; --amber: #d97706; --grid: #eef0f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1115; --card: #1b1e24; --text: #f3f4f6; --sub: #9ca3af; --line: #2f343d; --field: #14171c; --grid: #262a31; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+.sub { color: var(--sub); }
+.tabs { display: flex; gap: 6px; margin: 22px 0 14px; background: var(--card); padding: 5px; border-radius: 12px; width: fit-content; }
+.tabs button { border: 0; background: none; color: var(--sub); font: inherit; font-weight: 600; padding: 8px 18px; border-radius: 8px; cursor: pointer; }
+.tabs button.on { background: var(--blue); color: #fff; }
+.card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+.label { font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 8px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chips button { font: inherit; font-size: 14px; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.chips button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+/* result */
+.result { display: flex; align-items: center; gap: 18px; }
+.score { font-size: 52px; font-weight: 800; line-height: 1; min-width: 120px; }
+.verdict { font-size: 20px; font-weight: 700; }
+.meter { height: 10px; border-radius: 5px; background: var(--line); margin-top: 14px; overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 5px; transition: width .2s; }
+.mark { position: relative; height: 16px; font-size: 11px; color: var(--sub); }
+.mark span { position: absolute; left: 50%; transform: translateX(-50%); }
+/* values */
+.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; }
+@media (max-width: 640px) { .groups { grid-template-columns: minmax(0, 1fr); } .result { flex-direction: column; align-items: flex-start; gap: 6px; } }
+.group h3 { font-size: 14px; margin: 0 0 6px; }
+.fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.fields label { font-size: 11px; color: var(--sub); }
+.fields input, .pair input { width: 100%; font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.fields input.changed, .pair input.changed { border-color: var(--amber); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row input { flex: 1 1 260px; min-width: 0; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.btn { font: inherit; font-weight: 600; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+select { width: 100%; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+details summary { cursor: pointer; color: var(--sub); font-size: 14px; }
+canvas { width: 100%; display: block; margin-top: 12px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--sub); margin-top: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+.err { color: var(--red); font-size: 14px; }
+[hidden] { display: none !important; }
+.angles { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 6px 14px; align-items: end; }
+.angles label { font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.angles input[type=range] { width: 100%; accent-color: var(--blue); }
+.angles input[type=number] { width: 100%; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fall Model Tester</h1>
+  <div class="sub">The same fall detector as the phone app. Give it values or a ride and see what it says.</div>
+
+  <div class="tabs">
+    <button id="tabValues" class="on">Test values</button>
+    <button id="tabRide">Test a ride</button>
+  </div>
+
+  <!-- ============================== TEST VALUES ============================== -->
+  <section id="values">
+    <div class="card">
+      <div class="result">
+        <div class="score" id="score">-</div>
+        <div>
+          <div class="verdict" id="verdict"></div>
+          <div class="sub" id="detail"></div>
+        </div>
+      </div>
+      <div class="meter"><i id="meter"></i></div>
+      <div class="mark"><span>0.5</span></div>
+    </div>
+
+    <div class="card">
+      <div class="label">Quick test: roll and pitch (bike standing still at this angle)</div>
+      <div class="angles">
+        <label>Roll (lean left/right) <span class="sub" id="rollVal"></span>
+          <input type="range" id="rollRange" min="-180" max="180" step="1" value="0"></label>
+        <input type="number" id="roll" min="-180" max="180" step="1" value="0">
+        <label>Pitch (nose up/down) <span class="sub" id="pitchVal"></span>
+          <input type="range" id="pitchRange" min="-90" max="90" step="1" value="0"></label>
+        <input type="number" id="pitch" min="-90" max="90" step="1" value="0">
+      </div>
+      <div class="sub" style="font-size:13px; margin-top:6px">Same angles as the old tilt page. Only the angle changes: no shaking or rotation, like a parked bike.</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Or pick a sample</div>
+      <div class="chips" id="samples"></div>
+    </div>
+
+    <div class="card">
+      <div class="label">All 32 values the model sees (one second of sensor data): change any of them</div>
+      <div class="groups" id="groups"></div>
+      <details style="margin-top:14px">
+        <summary>Paste or copy all 32 numbers</summary>
+        <div class="row" style="margin-top:10px">
+          <input id="paste" placeholder="32 numbers separated by commas">
+          <button class="btn" id="pasteBtn">Use</button>
+          <button class="btn" id="copyBtn">Copy</button>
+        </div>
+        <div class="err" id="pasteErr"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============================== TEST A RIDE ============================== -->
+  <section id="ride" hidden>
+    <div class="card">
+      <div class="row">
+        <select id="rideSel" style="flex:1 1 300px"></select>
+        <button class="btn" id="openBtn">Open CSV&hellip;</button>
+        <input type="file" id="file" accept=".csv" hidden>
+      </div>
+      <div class="sub" id="rideHint" hidden style="margin-top:8px">Open a ride CSV (for example from data\real\rides or data\lab). To pick saved rides from a list, start the page with tools\model_lab.cmd.</div>
+      <div class="result" style="margin-top:16px">
+        <div class="verdict" id="rideVerdict"></div>
+      </div>
+      <div class="sub" id="rideDetail"></div>
+      <canvas id="chart" height="300"></canvas>
+      <div class="legend">
+        <span style="--c:var(--violet)">lean angle</span>
+        <span style="--c:var(--red)">fall score</span>
+        <span style="--c:var(--text)">crash (simulator)</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="model_lab_data.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const fromFolder = location.protocol === "file:";   // opened by double-clicking the file: no saved rides list
+const WIN = 200, HOP = 20, LAST = 50, FS = 200;
+let forest, data;
+
+// ---------------------------------------------------------------- the model (same file and logic as the phone app)
+function parseForest(buf) {
+  const v = new DataView(buf);
+  if (String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3)) !== "FRF1") throw new Error("not a fall_model.bin");
+  const nTrees = v.getUint16(4, true), nNodes = v.getUint16(6, true), roots = [];
+  let o = 8;
+  for (let i = 0; i < nTrees; i++, o += 2) roots.push(v.getUint16(o, true));
+  const feat = new Int8Array(nNodes), thr = new Float32Array(nNodes), left = new Uint16Array(nNodes), right = new Uint16Array(nNodes);
+  for (let i = 0; i < nNodes; i++, o += 9) { feat[i] = v.getInt8(o); thr[i] = v.getFloat32(o + 1, true); left[i] = v.getUint16(o + 5, true); right[i] = v.getUint16(o + 7, true); }
+  return { roots, feat, thr, left, right };
+}
+
+function score(f) {
+  let s = 0;
+  for (const r of forest.roots) {
+    let n = r;
+    while (forest.feat[n] >= 0) n = f[forest.feat[n]] <= forest.thr[n] ? forest.left[n] : forest.right[n];
+    s += forest.thr[n];
+  }
+  return s / forest.roots.length;
+}
+
+const tiltDeg = (x, y, z) => Math.acos(Math.min(1, Math.max(-1, z / Math.max(Math.hypot(x, y, z), 1e-6)))) * 180 / Math.PI;
+
+function features(ch, e) {
+  const f = new Float32Array(32), s = e - WIN;
+  for (let c = 0; c < 6; c++) {
+    const a = ch[c]; let sum = 0, mn = Infinity, mx = -Infinity;
+    for (let i = s; i < e; i++) { const v = a[i]; sum += v; if (v < mn) mn = v; if (v > mx) mx = v; }
+    const mean = sum / WIN; let vs = 0;
+    for (let i = s; i < e; i++) { const d = a[i] - mean; vs += d * d; }
+    f[c * 4] = mean; f[c * 4 + 1] = Math.sqrt(vs / WIN); f[c * 4 + 2] = mn; f[c * 4 + 3] = mx;
+  }
+  let aS = 0, aMx = -Infinity, aMn = Infinity, wS = 0, wMx = -Infinity; const am = new Float64Array(WIN);
+  for (let i = s; i < e; i++) {
+    const a = Math.hypot(ch[0][i], ch[1][i], ch[2][i]); am[i - s] = a; aS += a; if (a > aMx) aMx = a; if (a < aMn) aMn = a;
+    const w = Math.hypot(ch[3][i], ch[4][i], ch[5][i]); wS += w; if (w > wMx) wMx = w;
+  }
+  const aMean = aS / WIN; let av = 0; for (const a of am) { const d = a - aMean; av += d * d; }
+  f[24] = aMean; f[25] = Math.sqrt(av / WIN); f[26] = aMx; f[27] = aMn; f[28] = wS / WIN; f[29] = wMx;
+  f[30] = tiltDeg(f[0], f[4], f[8]);
+  let mx = 0, my = 0, mz = 0; for (let i = e - LAST; i < e; i++) { mx += ch[0][i]; my += ch[1][i]; mz += ch[2][i]; }
+  f[31] = tiltDeg(mx / LAST, my / LAST, mz / LAST);
+  return f;
+}
+
+// ---------------------------------------------------------------- TEST VALUES
+const GROUPS = [
+  ["Forward acceleration", "g", 0], ["Sideways acceleration", "g", 4], ["Up acceleration", "g", 8],
+  ["Roll rate", "°/s", 12], ["Pitch rate", "°/s", 16], ["Yaw rate", "°/s", 20],
+];
+const PAIRS = [
+  ["Shaking, average (g)", 24], ["Shaking, spread (g)", 25], ["Shaking, maximum (g)", 26], ["Shaking, minimum (g)", 27],
+  ["Rotation, average (°/s)", 28], ["Rotation, maximum (°/s)", 29], ["Lean angle, 1 s (°)", 30], ["Lean angle, last 0.25 s (°)", 31],
+];
+let base = null;
+
+function buildValues() {
+  const stat = ["average", "spread", "min", "max"];
+  let html = GROUPS.map(([name, unit, i0]) => `<div class="group"><h3>${name} <span class="sub">(${unit})</span></h3><div class="fields">` +
+    stat.map((s, k) => `<label>${s}<input type="number" step="any" data-i="${i0 + k}"></label>`).join("") + `</div></div>`).join("");
+  html += `<div class="group"><h3>Combined</h3>` + PAIRS.slice(0, 4).map(([n, i]) => `<div class="pair">${n}<input type="number" step="any" data-i="${i}"></div>`).join("") + `</div>`;
+  html += `<div class="group"><h3>&nbsp;</h3>` + PAIRS.slice(4).map(([n, i]) => `<div class="pair">${n}<input type="number" step="any" data-i="${i}"></div>`).join("") + `</div>`;
+  $("groups").innerHTML = html;
+  document.querySelectorAll("input[data-i]").forEach((el) => el.addEventListener("input", runValues));
+
+  $("samples").innerHTML = data.samples.map((s, i) => `<button data-s="${i}" title="${s.why}">${s.name}</button>`).join("");
+  $("samples").querySelectorAll("button").forEach((b) => (b.onclick = () => setValues(data.samples[+b.dataset.s].values, +b.dataset.s)));
+
+  $("pasteBtn").onclick = () => {
+    const v = $("paste").value.split(/[\s,;]+/).filter(Boolean).map(Number);
+    if (v.length !== 32 || v.some(isNaN)) { $("pasteErr").textContent = "Need exactly 32 numbers (you gave " + v.length + ")."; return; }
+    $("pasteErr").textContent = ""; setValues(v, null);
+  };
+  $("copyBtn").onclick = () => {
+    navigator.clipboard?.writeText(readValues().map((x) => +x.toFixed(4)).join(", "));
+    $("copyBtn").textContent = "Copied"; setTimeout(() => ($("copyBtn").textContent = "Copy"), 1200);
+  };
+  setValues(data.samples[0].values, 0);
+}
+
+function setValues(v, sample) {
+  base = v.map(Number);
+  document.querySelectorAll("input[data-i]").forEach((el) => {
+    el.value = String(+base[+el.dataset.i].toFixed(3)); el.dataset.shown = el.value;
+  });
+  $("samples").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.s === sample));
+  runValues();
+}
+
+function readValues() {
+  const f = new Array(32).fill(0);
+  document.querySelectorAll("input[data-i]").forEach((el) => {
+    const i = +el.dataset.i;   // an unchanged box keeps the exact value (it only shows 3 decimals)
+    f[i] = el.value === el.dataset.shown ? base[i] : (parseFloat(el.value) || 0);
+  });
+  return f;
+}
+
+function runValues() {
+  document.querySelectorAll("input[data-i]").forEach((el) => el.classList.toggle("changed", el.value !== el.dataset.shown));
+  const f = Float32Array.from(readValues()), sc = score(f), fall = sc > 0.5, lying = f[31] > 55;
+  const color = fall ? "var(--red)" : "var(--green)";
+  $("score").textContent = sc.toFixed(2);
+  $("score").style.color = color;
+  $("verdict").textContent = fall ? "Fall" : "No fall";
+  $("verdict").style.color = color;
+  $("detail").textContent = !fall ? "Looks like normal riding."
+    : lying ? "Looks like a fallen bike: leaning over 55°."
+            : "High score, but the bike leans less than 55°, so the phone would not alarm.";
+  $("meter").style.width = (sc * 100).toFixed(1) + "%";
+  $("meter").style.background = color;
+}
+
+// ---------------------------------------------------------------- roll + pitch -> one still second -> 32 numbers
+function fromAngles() {
+  const roll = Math.max(-180, Math.min(180, parseFloat($("roll").value) || 0));
+  const pitch = Math.max(-90, Math.min(90, parseFloat($("pitch").value) || 0));
+  $("rollVal").textContent = roll + "°"; $("pitchVal").textContent = pitch + "°";
+  // gravity seen by the sensor at this roll/pitch (same formulas as the tilt page: roll = atan2(y, z), pitch = atan2(-x, |yz|))
+  const r = roll * Math.PI / 180, p = pitch * Math.PI / 180;
+  const g = [-Math.sin(p), Math.cos(p) * Math.sin(r), Math.cos(p) * Math.cos(r)];
+  // 1 s at 200 readings with small sensor noise (0.01 g, 0.3 deg/s), always the same noise so the answer is repeatable
+  let seed = 12345;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  const ch = [0, 1, 2, 3, 4, 5].map(() => new Float64Array(WIN));
+  for (let i = 0; i < WIN; i++) {
+    for (let c = 0; c < 3; c++) ch[c][i] = g[c] + 0.01 * gauss();
+    for (let c = 3; c < 6; c++) ch[c][i] = 0.3 * gauss();
+  }
+  setValues(Array.from(features(ch, WIN)), null);
+}
+
+function buildAngles() {
+  const link = (num, range) => {
+    $(range).oninput = () => { $(num).value = $(range).value; fromAngles(); };
+    $(num).oninput = () => { $(range).value = $(num).value; fromAngles(); };
+  };
+  link("roll", "rollRange"); link("pitch", "pitchRange");
+}
+
+// ---------------------------------------------------------------- TEST A RIDE
+let ride = null;
+
+function parseCsv(text) {
+  const lines = text.split(/\r?\n/), head = lines[0].split(","), col = (n) => head.indexOf(n);
+  const idx = ["ax_g", "ay_g", "az_g", "gx_dps", "gy_dps", "gz_dps"].map(col), it = col("t_s");
+  if (idx.some((i) => i < 0)) throw new Error("The CSV needs columns t_s, ax_g, ay_g, az_g, gx_dps, gy_dps, gz_dps.");
+  const rows = lines.slice(1).map((l) => l.split(",")).filter((p) => p.length >= head.length);
+  const ch = idx.map(() => new Float64Array(rows.length)), t = new Float64Array(rows.length);
+  rows.forEach((p, i) => { idx.forEach((j, c) => (ch[c][i] = +p[j])); t[i] = it >= 0 ? +p[it] : (i + 1) / FS; });
+  return { ch, t };
+}
+
+/** Same steps as the phone: trigger (3 high scores), confirm (lying over 55 deg for 1 s within 4 s). */
+function analyse(r) {
+  const dec = [], falls = [];
+  let run = 0, trig = false, since = 0, lying = 0;
+  for (let e = WIN; e <= r.t.length; e += HOP) {
+    const f = features(r.ch, e), sc = score(f), t = r.t[e - 1];
+    dec.push({ t, score: sc, tilt: f[31] });
+    if (!trig) { run = sc > 0.5 ? run + 1 : 0; if (run >= 3) { trig = true; since = 0; lying = 0; } } else since += 0.1;
+    if (trig) {
+      lying = f[31] > 55 ? lying + 1 : 0;
+      if (lying >= 10) { trig = false; run = 0; falls.push(t); } else if (since > 4) { trig = false; run = 0; }
+    }
+  }
+  return { dec, falls };
+}
+
+function showRide(r, meta) {
+  const res = analyse(r);
+  ride = { r, res, meta };
+  const crash = meta.crashT >= 0;
+  const first = res.falls[0];
+  let v, c;
+  if (crash) { v = first !== undefined ? `Crash detected, ${(first - meta.crashT).toFixed(1)} s after it started` : "Crash missed"; c = first !== undefined ? "--green" : "--red"; }
+  else if (meta.kind === "sim") { v = first !== undefined ? `False alarm at ${first.toFixed(1)} s` : "No alarm (correct: normal ride)"; c = first !== undefined ? "--red" : "--green"; }
+  else { v = first !== undefined ? `Fall found at ${first.toFixed(1)} s` : "No fall found"; c = first !== undefined ? "--red" : "--green"; }
+  $("rideVerdict").textContent = v;
+  $("rideVerdict").style.color = `var(${c})`;
+  $("rideDetail").textContent = `${meta.label}, ${r.t[r.t.length - 1].toFixed(0)} s long` + (crash ? `, crash starts at ${meta.crashT.toFixed(1)} s` : "");
+  draw();
+}
+
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+function draw() {
+  const cv = $("chart"), ctx = cv.getContext("2d"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = 300;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (!ride || !W) return;
+  const { r, res, meta } = ride, T = r.t[r.t.length - 1], L = 40, R = 8;
+  const X = (t) => L + t / T * (W - L - R);
+  ctx.font = "11px system-ui";
+  // two lanes: lean angle 0..180, fall score 0..1
+  const lanes = [{ y0: 10, y1: 130, lo: 0, hi: 180, ticks: [0, 55, 90, 180], name: "lean angle °", key: "tilt", color: css("--violet") },
+                 { y0: 160, y1: 270, lo: 0, hi: 1, ticks: [0, 0.5, 1], name: "fall score", key: "score", color: css("--red") }];
+  const step = [5, 10, 20, 30, 60, 120].find((s) => T / s <= 10) || 300;
+  ctx.strokeStyle = css("--grid"); ctx.fillStyle = css("--sub");
+  for (let t = 0; t <= T; t += step) { ctx.beginPath(); ctx.moveTo(X(t), 10); ctx.lineTo(X(t), 270); ctx.stroke(); ctx.fillText(t + " s", X(t) + 2, 290); }
+  for (const ln of lanes) {
+    const Y = (v) => ln.y1 - (Math.min(ln.hi, Math.max(ln.lo, v)) - ln.lo) / (ln.hi - ln.lo) * (ln.y1 - ln.y0);
+    ctx.fillStyle = css("--sub"); ctx.fillText(ln.name, L + 4, ln.y0 + 10);
+    for (const tk of ln.ticks) { ctx.strokeStyle = css("--grid"); ctx.beginPath(); ctx.moveTo(L, Y(tk)); ctx.lineTo(W - R, Y(tk)); ctx.stroke(); ctx.fillText(String(tk), 4, Y(tk) + 4); }
+    ctx.strokeStyle = ln.color; ctx.lineWidth = 1.8; ctx.beginPath();
+    res.dec.forEach((d, i) => (i ? ctx.lineTo(X(d.t), Y(d[ln.key])) : ctx.moveTo(X(d.t), Y(d[ln.key]))));
+    ctx.stroke(); ctx.lineWidth = 1;
+  }
+  const line = (t, color, dash, label) => {
+    ctx.strokeStyle = color; ctx.setLineDash(dash ? [5, 4] : []); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X(t), 10); ctx.lineTo(X(t), 270); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+    if (label) { ctx.fillStyle = color; ctx.font = "bold 11px system-ui"; ctx.fillText(label, Math.min(X(t) + 4, W - 80), 150); ctx.font = "11px system-ui"; }
+  };
+  if (meta.crashT >= 0) line(meta.crashT, css("--text"), true);
+  if (res.falls.length) line(res.falls[0], css("--red"), false, "fall");
+}
+
+async function pickRide() {
+  const m = data.rides[+$("rideSel").value];
+  $("rideVerdict").textContent = "Loading..."; $("rideVerdict").style.color = "";
+  const text = await (await fetch("../" + m.path)).text();
+  showRide(parseCsv(text), { kind: m.kind, crashT: m.crashT, label: rideLabel(m) });
+}
+
+const rideLabel = (m) => m.kind === "real" ? "Your phone recording, " + m.scenario.replace("phone recording ", "").replace(/(\d{4})(\d\d)(\d\d) (\d\d)(\d\d)(\d\d)/, "$1-$2-$3 $4:$5")
+  : "Simulated: " + m.scenario.replace(/_/g, " ") + (m.crash !== "none" ? " (" + m.crash + " crash)" : "");
+
+// ---------------------------------------------------------------- start
+function tab(which) {
+  $("values").hidden = which !== "values"; $("ride").hidden = which !== "ride";
+  $("tabValues").classList.toggle("on", which === "values"); $("tabRide").classList.toggle("on", which === "ride");
+  if (which === "ride") { if (!ride && !fromFolder) pickRide(); else draw(); }
+}
+
+async function main() {
+  if (!window.LAB_MODEL_B64 || !window.LAB_DATA) throw new Error("model_lab_data.js is missing next to this page: run tools\\lab_export.py");
+  const raw = atob(window.LAB_MODEL_B64), bin = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+  forest = parseForest(bin.buffer); data = window.LAB_DATA;
+  buildValues();
+  buildAngles();
+  fromAngles();
+  if (fromFolder) {   // the saved rides can only be read through tools\model_lab.cmd; a CSV you open always works
+    $("rideSel").hidden = true;
+    $("rideHint").hidden = false;
+  }
+  $("rideSel").innerHTML = data.rides.map((m, i) => `<option value="${i}">${rideLabel(m)}</option>`).join("");
+  $("rideSel").value = Math.max(0, data.rides.findIndex((m) => m.kind === "sim" && m.crash !== "none"));
+  $("rideSel").onchange = pickRide;
+  $("openBtn").onclick = () => $("file").click();
+  $("file").onchange = async () => {
+    const f = $("file").files[0]; if (!f) return;
+    try { showRide(parseCsv(await f.text()), { kind: "file", crashT: -1, label: f.name }); }
+    catch (e) { $("rideVerdict").textContent = e.message; $("rideVerdict").style.color = "var(--red)"; }
+  };
+  $("tabValues").onclick = () => tab("values");
+  $("tabRide").onclick = () => tab("ride");
+  window.addEventListener("resize", draw);
+}
+main().catch((e) => { document.querySelector("main").insertAdjacentHTML("beforeend", `<div class="card err">${e.message}. Start the page with tools\\model_lab.cmd.</div>`); });
+</script>
+</body>
+</html>

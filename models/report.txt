@@ -1,0 +1,40 @@
+Per window (1 s windows, every 0.1 s):
+              precision    recall  f1-score   support
+
+      normal      0.999     0.999     0.999    422817
+        fall      0.985     0.982     0.984     18480
+
+    accuracy                          0.999    441297
+   macro avg      0.992     0.991     0.991    441297
+weighted avg      0.999     0.999     0.999    441297
+
+Per ride (alarm = 3 positive windows in a row):
+outcome   detected  false alarm  false alarm before crash   ok
+type                                                          
+highside         1            0                         2    0
+lowside        145            0                        15    0
+none             0           11                         0  837
+obstacle       123            0                         0    0
+tipover         60            0                         2    0
+
+detection delay after crash start: median 0.29 s, max 2.42 s
+
+Per ride WITH lying-down confirmation (trigger, then tilt > 55 deg for 1 s within 4 s):
+outcome   detected   ok
+type                   
+highside         3    0
+lowside        160    0
+none             0  848
+obstacle       123    0
+tipover         62    0
+confirmed alarm time after crash start: median 1.68 s, max 8.46 s
+
+most useful features:
+tilt_win      0.288
+az_g_mean     0.185
+tilt_last     0.153
+az_g_max      0.063
+ay_g_min      0.046
+wmag_max      0.035
+gx_dps_std    0.031
+gz_dps_std    0.029
