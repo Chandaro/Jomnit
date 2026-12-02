@@ -50,3 +50,6 @@ tools/*.exe
 /showroom.png
 /cambodia_view.png
 /PHONE_SETUP.txt
+
+# Raw screen recordings (clips are cut from these)
+media/raw_*

@@ -1,56 +1,155 @@
-# Moto Fall Alert
+<div align="center">
 
-**Motorbike crash detection with an ESP32-C6, an MPU6050 and an Android phone, trained in a physics simulator.**
+# 🏍️ Jomnit · Moto Fall Alert
 
-A small sensor on the bike streams motion data to the phone over Bluetooth. The phone runs a random-forest
-model every 0.1 s. When the bike falls and stays down, it waits quietly, then sounds a siren, and if nobody
-taps **I'm OK** it sends your **location to a Telegram group**.
+**Motorbike crash detection with an ESP32-C6 + MPU6050 and an Android phone,<br>trained on 6,000 rides from a physics simulator built for Cambodian roads.**
 
-![crash replay](media/replay_crash.gif)
+![ESP32-C6](https://img.shields.io/badge/board-XIAO%20ESP32--C6-E7352C)
+![MPU6050](https://img.shields.io/badge/sensor-MPU6050%20200%20Hz-2bd17e)
+![Android](https://img.shields.io/badge/app-Android%208%2B%20·%20Kotlin-3DDC84?logo=android&logoColor=white)
+![Model](https://img.shields.io/badge/model-random%20forest%2030%20trees-4fa3ff)
+![Unreal](https://img.shields.io/badge/simulator-C%2B%2B%20·%20Unreal%205.7-0E1128?logo=unrealengine&logoColor=white)
+![Status](https://img.shields.io/badge/status-research%20prototype-ffb300)
 
-*A simulated low-side crash at a rail crossing, run through the real model. The 30 dots are the trees of the forest voting.*
+<img src="media/sim_crash_behind.gif" width="85%" alt="simulated crash in Unreal">
 
-![pipeline](media/pipeline.png)
+*Too fast into a turn: the scooter's tyres lose grip and it slides into parked motorbikes. Nothing is scripted; the bike falls when the tyre physics says so. ([MP4](media/sim_crash_behind.mp4))*
 
-## Results (simulated test rides the model never saw)
+</div>
+
+---
+
+## Contents
+
+- [What it does](#what-it-does)
+- [Results](#results)
+- [How the simulator works](#how-the-simulator-works)
+- [How the model decides](#how-the-model-decides)
+- [On the bike: board + phone](#on-the-bike-board--phone)
+- [Quick start](#quick-start)
+- [Repository map](#repository-map)
+- [Docs](#docs)
+
+## What it does
+
+```mermaid
+flowchart LR
+    A["🏍️ MPU6050 on the bike<br/>200 readings/s"] -- Bluetooth LE --> B["📱 Phone app<br/>model every 0.1 s"]
+    B -->|bike falls and stays down| C["⏳ Quiet wait 15 s<br/>stand bike up = cancel"]
+    C -->|still down| D["🚨 Siren 30 s<br/>tap I'm OK = cancel"]
+    D -->|no answer| E["📨 Telegram<br/>name + map location"]
+```
+
+1. A **XIAO ESP32-C6** with an **MPU6050** streams raw motion data (200 Hz, ±16 g, ±2000 °/s) to the phone.
+2. The **Android app** runs a **random forest** on the last second of data, ten times a second.
+3. When the model triggers **and** the bike stays on its side, the phone waits quietly, then rings, then sends your
+   location to a **Telegram group**. A normal drop you pick up from never rings.
+
+## Results
+
+Measured on **1,196 simulated rides the model never saw** (441,297 decisions):
+
+| Crashes caught | False alarms on normal rides | Decision rate | Model size |
+|:---:|:---:|:---:|:---:|
+| **348 / 348** | **0 / 848** | every **0.1 s** | **166 KB** |
+
+<table>
+<tr>
+<td width="50%"><img src="media/replay_crash.gif" alt="crash replay"><br><sub><b>Crash:</b> the 30 trees switch to red, the bike stays down → alarm.</sub></td>
+<td width="50%"><img src="media/replay_pothole.gif" alt="pothole replay"><br><sub><b>Big pothole:</b> hard shaking, but the trees stay green → nothing happens.</sub></td>
+</tr>
+</table>
+
+> ⚠️ Tested on simulated rides and on the real board on a desk. **Not yet validated on real crashes.
+> This is a student research prototype, not a certified safety device.**
+
+## How the simulator works
+
+Real crashes are dangerous to record, so the training data comes from a physics simulator: a **C++ core at
+1 kHz**, shown live in **Unreal Engine 5.7**.
+
+<table>
+<tr>
+<td width="50%"><img src="media/sim_ride_behind.gif" alt="riding"><br><sub>Red laterite road: a wrong-way motorbike, then a wooden plank bridge (2× speed).</sub></td>
+<td width="50%"><img src="media/sim_sidecam.gif" alt="side camera"><br><sub>Side camera: two people on a 125 cc bike, an animal steps out, and they go down at the junction.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="media/sim_showroom.jpg" alt="bike types"><br><sub>Five bike types, each with its own geometry, mass and power.</sub></td>
+<td width="50%"><img src="media/sim_cambodia_road.jpg" alt="road"><br><sub>Wet asphalt with a crumbling edge and laterite shoulder.</sub></td>
+</tr>
+</table>
+
+**What is simulated**
 
 | | |
 |---|---|
-| Crashes caught | **348 / 348** |
-| False alarms on normal rides | **0 / 848** |
-| Decision every | 0.1 s, from the last 1 s of data |
-| Model | random forest, 30 trees, depth 10, 32 input numbers, 166 KB |
-| Median time from crash to trigger | 1.6 s, then the 1 s "lying down" check |
+| 🏍️ **Bike** | real geometry (wheelbase, caster, trail), suspension, round tyre profile, slip + camber thrust, grip that falls off past the peak (highsides), brakes that lock, gyroscopic torque, crash contact points |
+| 🧍 **Rider** | follows lanes, balances by countersteering, picks speed by style, brakes for corners, reacts to hazards after 0.7–3 s |
+| 🛣️ **Roads** | Phnom Penh streets, national roads on embankments, red laterite with washboard and ruts, village concrete slabs, plank bridges, rail crossings, floods; roughness from ISO 8608 |
+| 🌧️ **Conditions** | 40 % wet rides, grip per surface (asphalt, paint, steel rails, mud, gravel, oil), wind gusts |
+| 🚗 **Traffic** | motorbikes, cars, tuk-tuks, trucks, wrong-way riders, overtakers, dogs, cows, pedestrians |
+| 📡 **Sensor** | an MPU6050 model: noise, bias, range limits, mounted on the seat, tank, tail, headstock or engine |
 
-> Tested on simulated rides and on the real board on a desk. **Not yet validated on real crashes.
-> This is a student/test project, not a certified safety device.**
+**Many hazards end as near-falls the rider saves**, which is exactly what the model must *not* alarm on:
 
-## What's in this repo
+![scenarios](media/sim_scenarios.png)
 
-| Folder | What it is |
+**Every ride is randomised** (bike, rider weight 50–110 kg, tyres, sensor mount, weather):
+
+![randomisation](media/sim_randomisation.png)
+
+<table>
+<tr>
+<td width="50%"><img src="media/sim_crash_scatter.png" alt="crash scatter"></td>
+<td width="50%"><img src="media/sim_crash_types.png" alt="crash types"></td>
+</tr>
+</table>
+
+More: [docs/SIMULATOR.md](docs/SIMULATOR.md)
+
+## How the model decides
+
+<img src="media/pipeline.png" alt="pipeline">
+
+1. Every 0.1 s, take the **last 1 second** (200 readings × 6 values) and sum it up as **32 numbers**
+   (average, jumpiness, min, max of each axis, overall shaking and spin, lean angle).
+2. **30 decision trees** each vote *fall* / *no fall*. The **fall score** is the share voting *fall*.
+3. **Trigger:** score > 0.5 three times in a row. **Confirm:** the bike lies over 55° for 1 s within 4 s.
+
+<table>
+<tr>
+<td width="50%"><img src="media/signals_pothole_vs_crash.png" alt="signals"><br><sub>Shaking alone can't tell a pothole from a crash. Lean afterwards can.</sub></td>
+<td width="50%"><img src="media/model_comparison.png" alt="comparison"><br><sub>Five models compared. The 30-tree forest: best score that still fits a phone.</sub></td>
+</tr>
+</table>
+
+<img src="media/feature_importance.png" width="70%" alt="importance">
+
+Full story in simple words: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) ·
+interactive version: [docs/fall_detector_story.html](docs/fall_detector_story.html)
+
+## On the bike: board + phone
+
+| MPU6050 | XIAO ESP32-C6 |
 |---|---|
-| [`firmware/esp32_stream`](firmware/esp32_stream) | MicroPython for the XIAO ESP32-C6: MPU6050 at 200 Hz → Bluetooth LE |
-| [`firmware/onboard_detector_micropython`](firmware/onboard_detector_micropython) | Fallback: a smaller model running on the board itself |
-| [`android/`](android) | The **Moto Fall Alert** app (Kotlin, no libraries): model, alarm, Telegram |
-| [`model_package/`](model_package) | The trained model + a numpy-only runner + C header + examples |
-| [`Source/`](Source) | The physics simulator (C++ core) and its Unreal Engine 5.7 viewer |
-| [`tools/`](tools) | Training, model comparison, replay tools, the browser **Model Tester** |
-| [`docs/`](docs) | Guides and the interactive explainer page |
-| [`media/`](media) | Pictures, GIFs and videos used in the docs |
+| VCC | 3V3 |
+| GND | GND |
+| SDA | D4 |
+| SCL | D5 |
 
-## Read more
+| Time after the fall | What happens | Cancel by |
+|---|---|---|
+| 0 s | **Fall detected**, vibration | standing the bike up (2 s) or **I'm OK** |
+| 15 s | **Are you OK?** siren, vibration, flashlight | **I'm OK** |
+| 45 s | **Getting help**: Telegram message + map location (retries ~5 min) | – |
 
-- **[How it works, in simple words](docs/HOW_IT_WORKS.md)**: from the simulator to the alarm, with figures.
-- **[Board and phone setup](docs/PHONE_SETUP.md)**: wiring, firmware, app, Telegram, every ride.
-- **[Using the model](model_package/README.md)**: input format, Python and C usage, file format.
-- **[The simulator](docs/SIMULATOR.md)**: physics, Cambodian roads, scenarios, data generation.
-- **Interactive explainer**: [`docs/fall_detector_story.html`](docs/fall_detector_story.html) (download and open in a browser).
+Setup guide: [docs/PHONE_SETUP.md](docs/PHONE_SETUP.md)
 
 ## Quick start
 
-**Try the model (no hardware):**
+**Try the model without hardware**
 
-```
+```bash
 pip install numpy
 cd model_package
 python fallmodel.py example_crash.csv      # FALL CONFIRMED at 34.8 s
@@ -58,33 +157,41 @@ python fallmodel.py example_normal.csv     # no fall
 python fallmodel.py --angles 60 0          # bike lying at 60° roll
 ```
 
-Or open `tools/model_lab.html` in a browser.
+Or open [`tools/model_lab.html`](tools/model_lab.html) in a browser (works offline):
 
-**On the bike:** flash `firmware/esp32_stream/main.py`, install the APK, and follow [PHONE_SETUP.md](docs/PHONE_SETUP.md).
+<img src="media/model_tester.jpg" width="70%" alt="model tester">
 
-**Build the app:** `android/build_apk.cmd` (Android SDK + JDK 17), output `MotoFallAlert-debug.apk`.
+**Generate data and train (Windows)**
 
-## Pictures
-
-| Pothole vs crash | Model choice |
-|---|---|
-| ![signals](media/signals_pothole_vs_crash.png) | ![compare](media/model_comparison.png) |
-
-| Simulator: Cambodian road | Simulator: five bike types |
-|---|---|
-| ![road](media/sim_cambodia_road.jpg) | ![showroom](media/sim_showroom.jpg) |
-
-| Normal ride with a pothole: no alarm | Model Tester (browser) |
-|---|---|
-| ![pothole](media/replay_pothole.gif) | ![tester](media/model_tester.jpg) |
-
-## Rebuild the media
-
+```powershell
+.\generate.ps1 -Rides 4000 -Seed 93 -Cambodia -Out data\kh1
+python tools\train.py data\kh1 data\v6 --pool data\kh_pool
+.\watch.ps1                       # watch it ride in Unreal
 ```
-python tools/make_media.py        # needs matplotlib, Pillow, ffmpeg
-```
+
+**Build the app:** `android\build_apk.cmd` (Android SDK + JDK 17).
+
+## Repository map
+
+| Folder | What it is |
+|---|---|
+| [`firmware/esp32_stream`](firmware/esp32_stream) | MicroPython: MPU6050 at 200 Hz → Bluetooth LE |
+| [`firmware/onboard_detector_micropython`](firmware/onboard_detector_micropython) | Fallback: a 16-tree model on the board itself |
+| [`android/`](android) | **Moto Fall Alert** app (Kotlin, no libraries) |
+| [`model_package/`](model_package) | Trained model, numpy runner, C header, examples |
+| [`Source/`](Source) | Simulator: C++ physics core + Unreal viewer |
+| [`tools/`](tools) | Training, comparison, replay, Model Tester, media scripts |
+| [`docs/`](docs) | Guides and the interactive explainer |
+| [`media/`](media) | Pictures, GIFs, videos (`python tools/make_media.py`) |
+
+## Docs
+
+- 📖 [How it works, in simple words](docs/HOW_IT_WORKS.md)
+- 🔧 [Board and phone setup](docs/PHONE_SETUP.md)
+- 🧠 [Using the model](model_package/README.md)
+- 🌏 [The simulator](docs/SIMULATOR.md)
 
 ## Credits
 
-Textures, sky and tree models in the simulator are from [Poly Haven](https://polyhaven.com) (CC0). They are
-not in this repo; `tools/fetch_assets.py` downloads them.
+Textures, sky and tree models in the Unreal viewer are from [Poly Haven](https://polyhaven.com) (CC0) and are
+downloaded by `tools/fetch_assets.py`, not stored here.

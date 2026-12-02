@@ -222,3 +222,71 @@ if __name__ == "__main__":
     c = D["crash"]; c["dec"] = [d for d in c["dec"] if d["t"] >= c["crashT"] - 12]
     replay("crash", "replay_crash")
     replay("pothole", "replay_pothole", step=3)
+
+
+# ------------------------------------------------------------------ 3. simulator dataset charts
+def sim_charts(folder=os.path.join(ROOT, "data", "kh1")):
+    import csv, collections
+    rows = list(csv.DictReader(open(os.path.join(folder, "episodes.csv"))))
+    crashed = lambda r: r["crash_type"] != "none"
+    nice = lambda s: s.replace("_", " ")
+    # scenarios: how often each ends in a crash vs the rider saves it
+    by = collections.defaultdict(lambda: [0, 0])
+    for r in rows:
+        sc = r["scenario"].replace("_lost", "")
+        by[sc][0 if crashed(r) else 1] += 1
+    top = sorted(by.items(), key=lambda kv: -sum(kv[1]))[:18][::-1]
+    fig, ax = plt.subplots(figsize=(10, 6.4))
+    y = np.arange(len(top))
+    c = np.array([v[0] for _, v in top]); s = np.array([v[1] for _, v in top])
+    ax.barh(y, c, color=RED, label="crashed")
+    ax.barh(y, s, left=c, color=GREEN, alpha=0.8, label="rode on / saved it")
+    ax.set_yticks(y); ax.set_yticklabels([nice(k) for k, _ in top], fontsize=9.5)
+    ax.set_xlabel("rides"); ax.legend(frameon=False, labelcolor=INK, loc="lower right")
+    ax.set_title(f"{len(rows):,} simulated rides on Cambodian roads ({sum(float(r['duration_s']) for r in rows) / 3600:.0f} h): what happened",
+                 loc="left", fontsize=12, fontweight="bold", color=INK)
+    fig.tight_layout(); save(fig, "sim_scenarios.png")
+
+    # randomisation: bikes, sensor mount, crash types, weather
+    fig, axs = plt.subplots(1, 4, figsize=(13, 3.6))
+    def bars(ax, cnt, title, col):
+        k = [a for a, _ in cnt]; v = [b for _, b in cnt]
+        ax.bar(range(len(k)), v, color=col); ax.set_xticks(range(len(k))); ax.set_xticklabels(k, rotation=30, ha="right", fontsize=9)
+        ax.set_title(title, fontsize=11, color=INK, loc="left")
+    bars(axs[0], collections.Counter(r["bike"].split("/")[0] for r in rows).most_common(), "bike type", BLUE)
+    bars(axs[1], collections.Counter(r["bike"].split("/")[1] for r in rows).most_common(), "sensor mounted on", "#2bd17e")
+    bars(axs[2], [(k, v) for k, v in collections.Counter(r["crash_type"] for r in rows if crashed(r)).most_common()], "crash type", RED)
+    bars(axs[3], [("dry", sum(r["wet"] == "0" for r in rows)), ("wet", sum(r["wet"] == "1" for r in rows))], "road", AMBER)
+    fig.suptitle("Every ride is different (domain randomisation), so the model can't memorise one bike", x=0.01, ha="left", color=INK, fontsize=12, fontweight="bold")
+    fig.tight_layout(); save(fig, "sim_randomisation.png")
+
+    # crash speed vs lean
+    cr = [r for r in rows if crashed(r)]
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    for t, col in (("lowside", RED), ("obstacle", AMBER), ("tipover", BLUE), ("highside", "#c77dff")):
+        pts = [(float(r["crash_speed_mps"]) * 3.6, float(r["crash_lean_deg"])) for r in cr if r["crash_type"] == t]
+        if pts:
+            a = np.array(pts); ax.scatter(a[:, 0], a[:, 1], s=9, alpha=0.6, color=col, label=f"{t} ({len(pts)})")
+    ax.set_xlabel("speed at the crash (km/h)"); ax.set_ylabel("lean when it started (°)")
+    ax.legend(frameon=False, labelcolor=INK, markerscale=2)
+    ax.set_title("Crashes are not scripted: speed and lean come out of the physics", loc="left", fontsize=12, fontweight="bold", color=INK)
+    fig.tight_layout(); save(fig, "sim_crash_scatter.png")
+
+    # one example signature per crash type
+    fig, axs = plt.subplots(2, 2, figsize=(11, 5.6))
+    for ax, t in zip(axs.flat, ("lowside", "obstacle", "tipover", "highside")):
+        r = next((r for r in rows if r["crash_type"] == t and float(r["crash_t"]) > 8), None)
+        if r is None:
+            ax.axis("off"); continue
+        d = np.loadtxt(os.path.join(folder, r["file"]), delimiter=",", skiprows=1, usecols=(0, 1, 2, 3, 9))
+        ct = float(r["crash_t"]); m = (d[:, 0] > ct - 4) & (d[:, 0] < ct + 4)
+        tt = d[m, 0] - ct
+        ax.plot(tt, np.linalg.norm(d[m, 1:4], axis=1), color=SUB, lw=0.6, alpha=0.6)
+        a2 = ax.twinx(); a2.plot(tt, np.abs(d[m, 4]), color=RED, lw=2); a2.set_ylim(0, 110); a2.tick_params(colors=RED)
+        a2.spines["top"].set_visible(False)
+        ax.axvline(0, color=RED, ls="--", lw=1)
+        ax.set_title(f"{t}: {nice(r['scenario'])}", loc="left", fontsize=10.5, color=INK)
+        ax.set_ylabel("shake (g)", fontsize=9)
+    axs[1, 0].set_xlabel("seconds from the crash"); axs[1, 1].set_xlabel("seconds from the crash")
+    fig.suptitle("What each crash type looks like to the sensor (grey: shaking, red: lean °)", x=0.01, ha="left", color=INK, fontsize=12, fontweight="bold")
+    fig.tight_layout(); save(fig, "sim_crash_types.png")
