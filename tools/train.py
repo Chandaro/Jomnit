@@ -56,6 +56,8 @@ def load_episodes(folders):
     for folder in folders:
         meta = pd.read_csv(Path(folder) / "episodes.csv")
         for _, r in meta.iterrows():
+            if r.scenario.endswith("_numeric"):
+                continue  # the physics broke down in this ride: its last readings are not real
             df = pd.read_csv(Path(folder) / r.file)
             if r.crash_type != "none" and r.final_tilt_deg < 45:
                 continue  # crash where the bike ended upright: not a clean fall example
