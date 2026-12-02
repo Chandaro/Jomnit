@@ -33,6 +33,7 @@ android/build/
 android/local.properties
 android/*.log
 *.apk
+!/download/MotoFallAlert.apk
 *.keystore
 *.jks
 
