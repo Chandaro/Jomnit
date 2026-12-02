@@ -134,7 +134,7 @@ interactive version: [docs/fall_detector_story.html](docs/fall_detector_story.ht
 
 <img src="media/app_screens.jpg" alt="Moto Fall Alert app screens">
 
-<sub>Left to right: riding and protected · emergency contact (Telegram) · alarm times and sensor position · phone settings.
+<sub>Left to right: riding and protected · fall detected (the board was tipped over; the alarm rings in 12 s unless the bike is stood up or I'm OK is tapped) · emergency contact (Telegram) · alarm times and sensor position · phone settings.
 One big button on the home screen; everything else lives in Settings and saves automatically.</sub>
 
 ### Wiring

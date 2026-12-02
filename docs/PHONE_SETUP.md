@@ -2,9 +2,9 @@
 
 Back to the [main README](../README.md).
 
-| Home: protected | Emergency contact | Alarm and sensor | Phone settings |
-|---|---|---|---|
-| ![](../media/app_protected.jpg) | ![](../media/app_settings_contact.jpg) | ![](../media/app_settings_alarm.jpg) | ![](../media/app_settings_phone.jpg) |
+| Home: protected | Fall detected | Emergency contact | Alarm and sensor | Phone settings |
+|---|---|---|---|---|
+| ![](../media/app_protected.jpg) | ![](../media/app_fall_detected.jpg) | ![](../media/app_settings_contact.jpg) | ![](../media/app_settings_alarm.jpg) | ![](../media/app_settings_phone.jpg) |
 
 ## What you need
 
