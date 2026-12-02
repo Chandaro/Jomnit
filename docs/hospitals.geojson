@@ -1,0 +1,1298 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.98077,
+     13.79631
+    ]
+   },
+   "properties": {
+    "name": "16 Makara Provincial Hospital, Preah Vihear",
+    "province": "Preah Vihear"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.58889,
+     11.03579
+    ]
+   },
+   "properties": {
+    "name": "Ang Rokar Referral Hospital",
+    "province": "Takeo"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.75849,
+     11.51324
+    ]
+   },
+   "properties": {
+    "name": "Ang Snoul Referral Hospital",
+    "province": "Kandal"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.66002,
+     10.77309
+    ]
+   },
+   "properties": {
+    "name": "Angkor Chey Referral Hospital",
+    "province": "Kampot"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.64648,
+     13.68395
+    ]
+   },
+   "properties": {
+    "name": "Angkor Chum Referral Hospital",
+    "province": "Siem Reap"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.08046,
+     14.23487
+    ]
+   },
+   "properties": {
+    "name": "Anlong Veng Hospital",
+    "province": "Oddar Meanchey"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.72251,
+     12.63782
+    ]
+   },
+   "properties": {
+    "name": "Bakan Referral Hospital",
+    "province": "Pursat"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.09693,
+     14.06608
+    ]
+   },
+   "properties": {
+    "name": "Banteay Chhmar Hospital",
+    "province": "Banteay Meanchey"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.02371,
+     13.54408
+    ]
+   },
+   "properties": {
+    "name": "Banteay Meanchey Provincial Hospital",
+    "province": "Banteay Meanchey"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.12224,
+     12.48714
+    ]
+   },
+   "properties": {
+    "name": "Baray Referral Hospital",
+    "province": "Kampong Thom"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.94115,
+     11.98552
+    ]
+   },
+   "properties": {
+    "name": "Batheay Referral Hospital",
+    "province": "Kampong Cham"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.81453,
+     11.2478
+    ]
+   },
+   "properties": {
+    "name": "Bati Referral Hospital",
+    "province": "Takeo"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.2018,
+     13.10859
+    ]
+   },
+   "properties": {
+    "name": "Battambang Provincial Hospital",
+    "province": "Battambang"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.91569,
+     11.58136
+    ]
+   },
+   "properties": {
+    "name": "Calmette Hospital, Phnom Penh",
+    "province": "Phnom Penh",
+    "phone": "023 426 948"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.27996,
+     12.31255
+    ]
+   },
+   "properties": {
+    "name": "Chamkar Leu Referral Hospital",
+    "province": "Kampong Cham"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.93711,
+     11.5301
+    ]
+   },
+   "properties": {
+    "name": "Chbar Ampov Hospital, Phnom Penh",
+    "province": "Phnom Penh"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.07262,
+     12.05535
+    ]
+   },
+   "properties": {
+    "name": "Cheung Prey Referral Hospital",
+    "province": "Kampong Cham"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.94263,
+     11.48086
+    ]
+   },
+   "properties": {
+    "name": "Chey Chumneas Hospital, Takhmau",
+    "province": "Kandal"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.96396,
+     12.25777
+    ]
+   },
+   "properties": {
+    "name": "Chhlong Referral Hospital",
+    "province": "Kratie"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.45664,
+     10.83814
+    ]
+   },
+   "properties": {
+    "name": "Chhouk Referral Hospital",
+    "province": "Kampot"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.00919,
+     11.03752
+    ]
+   },
+   "properties": {
+    "name": "Chi Phu Referral Hospital",
+    "province": "Svay Rieng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.96069,
+     11.5355
+    ]
+   },
+   "properties": {
+    "name": "Cho Ray Phnom Penh Hospital",
+    "province": "Phnom Penh"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.94331,
+     14.21785
+    ]
+   },
+   "properties": {
+    "name": "Choam Khsant Referral Hospital",
+    "province": "Preah Vihear"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.23143,
+     13.16093
+    ]
+   },
+   "properties": {
+    "name": "Ek Phnom Referral Hospital",
+    "province": "Battambang"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.66565,
+     11.58041
+    ]
+   },
+   "properties": {
+    "name": "Kamchay Mear Referral Hospital",
+    "province": "Prey Veng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.46038,
+     11.99318
+    ]
+   },
+   "properties": {
+    "name": "Kampong Cham Provincial Hospital",
+    "province": "Kampong Cham"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.66983,
+     12.25024
+    ]
+   },
+   "properties": {
+    "name": "Kampong Chhnang Provincial Hospital",
+    "province": "Kampong Chhnang"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.54355,
+     11.47208
+    ]
+   },
+   "properties": {
+    "name": "Kampong Speu Provincial Hospital",
+    "province": "Kampong Speu"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.88227,
+     12.71169
+    ]
+   },
+   "properties": {
+    "name": "Kampong Thom Provincial Hospital",
+    "province": "Kampong Thom"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.5364,
+     11.148
+    ]
+   },
+   "properties": {
+    "name": "Kampong Trabek Referral Hospital",
+    "province": "Prey Veng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.46941,
+     10.56172
+    ]
+   },
+   "properties": {
+    "name": "Kampong Trach Referral Hospital",
+    "province": "Kampot"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.71268,
+     11.93777
+    ]
+   },
+   "properties": {
+    "name": "Kampong Tralach Referral Hospital",
+    "province": "Kampong Chhnang"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.17828,
+     10.61151
+    ]
+   },
+   "properties": {
+    "name": "Kampot Referral Hospital",
+    "province": "Kampot"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.31695,
+     10.48274
+    ]
+   },
+   "properties": {
+    "name": "Kep Provincial Hospital",
+    "province": "Kep"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.90383,
+     11.54534
+    ]
+   },
+   "properties": {
+    "name": "Khmer-Soviet Friendship Hospital, Phnom Penh",
+    "province": "Phnom Penh"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.05169,
+     11.50983
+    ]
+   },
+   "properties": {
+    "name": "Kien Svay Referral Hospital",
+    "province": "Kandal"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.87116,
+     10.64745
+    ]
+   },
+   "properties": {
+    "name": "Kirivong Referral Hospital",
+    "province": "Takeo"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.98265,
+     11.6144
+    ]
+   },
+   "properties": {
+    "name": "Koh Kong Provincial Hospital",
+    "province": "Koh Kong"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.05743,
+     11.12931
+    ]
+   },
+   "properties": {
+    "name": "Koh Thom District Hospital",
+    "province": "Kandal"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.62627,
+     11.29257
+    ]
+   },
+   "properties": {
+    "name": "Kong Pisey Referral Hospital",
+    "province": "Kampong Speu"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.41695,
+     13.58978
+    ]
+   },
+   "properties": {
+    "name": "Kralanh Referral Hospital",
+    "province": "Siem Reap"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.02253,
+     12.47652
+    ]
+   },
+   "properties": {
+    "name": "Kratie Provincial Hospital",
+    "province": "Kratie"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.61892,
+     12.29421
+    ]
+   },
+   "properties": {
+    "name": "Krouch Chhmar Referral Hospital",
+    "province": "Tbong Khmum"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.00899,
+     11.7498
+    ]
+   },
+   "properties": {
+    "name": "Ksach Kandal Referral Hospital",
+    "province": "Kandal"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.17985,
+     11.83027
+    ]
+   },
+   "properties": {
+    "name": "Memut Referral Hospital",
+    "province": "Tbong Khmum"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.54698,
+     11.32661
+    ]
+   },
+   "properties": {
+    "name": "Mesang Referral Hospital",
+    "province": "Prey Veng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.44865,
+     12.77295
+    ]
+   },
+   "properties": {
+    "name": "Mong Russei Referral Hospital",
+    "province": "Battambang"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.28474,
+     11.26059
+    ]
+   },
+   "properties": {
+    "name": "Neak Loeung Referral Hospital",
+    "province": "Prey Veng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.50321,
+     11.79706
+    ]
+   },
+   "properties": {
+    "name": "O Reang Ov Referral Hospital",
+    "province": "Tbong Khmum"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.51776,
+     14.18852
+    ]
+   },
+   "properties": {
+    "name": "Oddar Meanchey Provincial Hospital",
+    "province": "Oddar Meanchey"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.58734,
+     13.66798
+    ]
+   },
+   "properties": {
+    "name": "Ou Chrov Referral Hospital",
+    "province": "Banteay Meanchey"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.73966,
+     11.82393
+    ]
+   },
+   "properties": {
+    "name": "Oudong Referral Hospital",
+    "province": "Kampong Speu"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.61032,
+     12.85437
+    ]
+   },
+   "properties": {
+    "name": "Pailin Referral Hospital",
+    "province": "Pailin"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.22791,
+     11.66473
+    ]
+   },
+   "properties": {
+    "name": "Peareang Referral Hospital",
+    "province": "Prey Veng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.91243,
+     11.56697
+    ]
+   },
+   "properties": {
+    "name": "Phnom Penh Municipal Hospital",
+    "province": "Phnom Penh"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.87308,
+     11.79932
+    ]
+   },
+   "properties": {
+    "name": "Ponhea Krek Referral Hospital",
+    "province": "Tbong Khmum"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.76551,
+     11.82329
+    ]
+   },
+   "properties": {
+    "name": "Ponhea Leu District Hospital",
+    "province": "Kandal"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.92161,
+     11.57982
+    ]
+   },
+   "properties": {
+    "name": "Preah Ket Mealea Hospital, Phnom Penh",
+    "province": "Phnom Penh"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.8903,
+     11.56407
+    ]
+   },
+   "properties": {
+    "name": "Preah Kossamak Hospital, Phnom Penh",
+    "province": "Phnom Penh"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.17814,
+     13.62519
+    ]
+   },
+   "properties": {
+    "name": "Preah Net Preah Referral Hospital",
+    "province": "Banteay Meanchey"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.38459,
+     11.09084
+    ]
+   },
+   "properties": {
+    "name": "Preah Sdach Referral Hospital",
+    "province": "Prey Veng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.86185,
+     11.66239
+    ]
+   },
+   "properties": {
+    "name": "Prek Pnov Referral Hospital, Phnom Penh",
+    "province": "Phnom Penh"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.25497,
+     12.05826
+    ]
+   },
+   "properties": {
+    "name": "Prey Chhor Referral Hospital",
+    "province": "Kampong Cham"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.95585,
+     11.16276
+    ]
+   },
+   "properties": {
+    "name": "Prey Kabbas Referral Hospital",
+    "province": "Takeo"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.32411,
+     11.48356
+    ]
+   },
+   "properties": {
+    "name": "Prey Veng Provincial Hospital",
+    "province": "Prey Veng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.91968,
+     12.54534
+    ]
+   },
+   "properties": {
+    "name": "Pursat Provincial Hospital",
+    "province": "Pursat"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.98055,
+     13.75234
+    ]
+   },
+   "properties": {
+    "name": "Ratanakiri Provincial Hospital, Banlung",
+    "province": "Ratanakiri"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.79605,
+     11.41412
+    ]
+   },
+   "properties": {
+    "name": "Romeas Hek Referral Hospital",
+    "province": "Svay Rieng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.82858,
+     13.38183
+    ]
+   },
+   "properties": {
+    "name": "Royal Angkor International Hospital, Siem Reap",
+    "province": "Siem Reap",
+    "phone": "012 235 888"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.88079,
+     11.56217
+    ]
+   },
+   "properties": {
+    "name": "Royal Phnom Penh Hospital",
+    "province": "Phnom Penh",
+    "phone": "023 991 222"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.00857,
+     11.35748
+    ]
+   },
+   "properties": {
+    "name": "Saang Referral Hospital",
+    "province": "Kandal"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.91251,
+     11.61947
+    ]
+   },
+   "properties": {
+    "name": "Samdech Euv Referral Hospital, Phnom Penh",
+    "province": "Phnom Penh"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.37743,
+     13.42951
+    ]
+   },
+   "properties": {
+    "name": "Sampov Luon Referral Hospital",
+    "province": "Battambang"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     107.18765,
+     12.45327
+    ]
+   },
+   "properties": {
+    "name": "Sen Monorom Referral Hospital, Mondulkiri",
+    "province": "Mondulkiri"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.8775,
+     11.57319
+    ]
+   },
+   "properties": {
+    "name": "Sen Sok International University Hospital, Phnom Penh",
+    "province": "Phnom Penh"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.97438,
+     13.59043
+    ]
+   },
+   "properties": {
+    "name": "Serei Saophoan Referral Hospital",
+    "province": "Banteay Meanchey"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.85553,
+     13.35621
+    ]
+   },
+   "properties": {
+    "name": "Siem Reap Provincial Hospital",
+    "province": "Siem Reap"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.52901,
+     10.61219
+    ]
+   },
+   "properties": {
+    "name": "Sihanoukville Provincial Hospital",
+    "province": "Preah Sihanouk"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.13156,
+     10.57097
+    ]
+   },
+   "properties": {
+    "name": "Sonja Kill Memorial Hospital, Kampot",
+    "province": "Kampot",
+    "phone": "078 265 782"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.12064,
+     13.24548
+    ]
+   },
+   "properties": {
+    "name": "Sotr Nikum Referral Hospital",
+    "province": "Siem Reap"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.74323,
+     14.23739
+    ]
+   },
+   "properties": {
+    "name": "Sra'aem Hospital, Preah Vihear",
+    "province": "Preah Vihear"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.78946,
+     11.09435
+    ]
+   },
+   "properties": {
+    "name": "Srae Ambel Referral Hospital",
+    "province": "Koh Kong"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.11363,
+     11.8277
+    ]
+   },
+   "properties": {
+    "name": "Sraei Santhor Referral Hospital",
+    "province": "Kampong Cham"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.57087,
+     12.94112
+    ]
+   },
+   "properties": {
+    "name": "Stong Referral Hospital",
+    "province": "Kampong Thom"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.96969,
+     13.53019
+    ]
+   },
+   "properties": {
+    "name": "Stung Treng Provincial Hospital",
+    "province": "Stung Treng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.93114,
+     11.58121
+    ]
+   },
+   "properties": {
+    "name": "Sunrise Japan Hospital, Phnom Penh",
+    "province": "Phnom Penh",
+    "phone": "023 260 151"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.80247,
+     11.08597
+    ]
+   },
+   "properties": {
+    "name": "Svay Rieng Provincial Hospital",
+    "province": "Svay Rieng"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.78283,
+     10.9894
+    ]
+   },
+   "properties": {
+    "name": "Takeo Provincial Hospital",
+    "province": "Takeo"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.77762,
+     11.88979
+    ]
+   },
+   "properties": {
+    "name": "Tbong Khmum Cambodia-China Friendship Hospital",
+    "province": "Tbong Khmum"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.66176,
+     11.90453
+    ]
+   },
+   "properties": {
+    "name": "Tbong Khmum Referral Hospital, Suong",
+    "province": "Tbong Khmum"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.09266,
+     13.2532
+    ]
+   },
+   "properties": {
+    "name": "Thma Koul Referral Hospital",
+    "province": "Battambang"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.05054,
+     13.94394
+    ]
+   },
+   "properties": {
+    "name": "Thmar Puok Referral Hospital",
+    "province": "Banteay Meanchey"
+   }
+  }
+ ]
+}

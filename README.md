@@ -30,6 +30,7 @@ Android 8 or newer · needs the sensor board · [how to set it up](docs/PHONE_SE
 - [How the simulator works](#how-the-simulator-works)
 - [How the model decides](#how-the-model-decides)
 - [On the bike: board + phone](#on-the-bike-board--phone)
+- [Nearest hospitals in the alert](#nearest-hospitals-in-the-alert)
 - [Quick start](#quick-start)
 - [Repository map](#repository-map)
 - [Docs](#docs)
@@ -160,6 +161,67 @@ One big button on the home screen; everything else lives in Settings and saves a
 
 Setup guide: [docs/PHONE_SETUP.md](docs/PHONE_SETUP.md)
 
+## Nearest hospitals in the alert
+
+A location alone doesn't tell the family where to send help. So the Telegram alert also names the **three nearest
+hospitals**, how far they are, and a **route link** from the crash to each one, plus Cambodia's ambulance number, **119**.
+
+<img src="media/hospital_map.png" alt="Map of the 92 hospitals in the app, with an example crash and its three nearest hospitals">
+
+**What the family receives** (example beside Calmette Hospital, links shortened)
+
+```text
+MOTORBIKE CRASH ALERT
+Dara's motorbike fell and stayed down, and the rider did not answer the alarm (sent at 14:05).
+Location: https://maps.google.com/?q=11.581500,104.917000 (accuracy about 12 m)
+Please call or go to them now.
+
+Ambulance: call 119 and tell them where the rider is.
+
+Nearest hospitals (straight line, the road is longer):
+1. Calmette Hospital, Phnom Penh, about 0.1 km
+   Phone: 023 426 948
+   Route: https://www.google.com/maps/dir/...
+2. Preah Ket Mealea Hospital, Phnom Penh, about 0.5 km
+   Route: https://www.google.com/maps/dir/...
+3. Sunrise Japan Hospital, Phnom Penh, about 1.5 km
+   Phone: 023 260 151
+   Route: https://www.google.com/maps/dir/...
+```
+
+**How it works**
+
+1. The app has a list of **92 hospitals in all 25 provinces** inside it, with the position of each one.
+2. After a fall, the phone gets its GPS position.
+3. It works out the straight-line distance to every hospital and picks the three nearest. This needs **no internet**;
+   only sending the message does.
+4. The message and a map pin go to the Telegram group.
+
+| Situation | What the message says |
+|---|---|
+| Location known, in Cambodia | Map link, 119, and the three nearest hospitals |
+| No location yet | 119, and "location not available yet" |
+| More than 100 km from every hospital in the list (another country) | Map link, and "call the local ambulance" |
+
+**Which hospitals are in the list**
+
+| | |
+|---|---|
+| ✅ Included | National, provincial and district referral hospitals, and large general private hospitals |
+| ❌ Left out | Maternity, children's, eye and cancer hospitals, small clinics and health centres |
+| 📍 Positions | 59 from OpenStreetMap, 33 from the Ministry of Health's referral hospital list (2010) |
+| ☎️ Phone numbers | Only 5 hospitals, because only numbers on the UK and Australian governments' lists are used: a wrong number costs time |
+
+📋 [Full list by province](docs/HOSPITALS.md) · 🗺️ [Map you can zoom](docs/hospitals.geojson)
+
+> ⚠️ **Limits.** The alert goes to the family: the app does **not** contact hospitals or ambulances itself. A hospital may
+> have moved since the list was made, and the nearest one is not always the best for a serious injury.
+> **Call 119 first.**
+
+The code: [`Hospitals.kt`](android/app/src/main/java/com/motofall/app/Hospitals.kt) (finds the nearest),
+[`AlertText.kt`](android/app/src/main/java/com/motofall/app/AlertText.kt) (writes the message),
+[`make_hospitals.py`](tools/make_hospitals.py) (makes the list).
+
 ## Quick start
 
 **Try the model without hardware**
@@ -207,6 +269,7 @@ python tools\train.py data\kh1 data\v6 --pool data\kh_pool
 - 🔧 [Board and phone setup](docs/PHONE_SETUP.md)
 - 🧠 [Using the model](model_package/README.md)
 - 🌏 [The simulator](docs/SIMULATOR.md)
+- 🏥 [Hospitals in the app](docs/HOSPITALS.md)
 
 ## Credits
 
@@ -216,4 +279,4 @@ downloaded by `tools/fetch_assets.py`, not stored here.
 Hospital positions (`android/app/src/main/assets/hospitals.csv`): © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 (ODbL) and the Cambodian Ministry of Health via
 [Open Development Cambodia](https://data.opendevelopmentcambodia.net/dataset/health-facility-of-cambodia-2010) (CC BY).
-Made by `tools/make_hospitals.py`.
+Made by `tools/make_hospitals.py`. Province borders on the map: [geoBoundaries](https://www.geoboundaries.org/), from OpenStreetMap (ODbL).
