@@ -37,7 +37,7 @@ flowchart LR
     A["🏍️ MPU6050 on the bike<br/>200 readings/s"] -- Bluetooth LE --> B["📱 Phone app<br/>model every 0.1 s"]
     B -->|bike falls and stays down| C["⏳ Quiet wait 15 s<br/>stand bike up = cancel"]
     C -->|still down| D["🚨 Siren 30 s<br/>tap I'm OK = cancel"]
-    D -->|no answer| E["📨 Telegram<br/>name + map location"]
+    D -->|no answer| E["📨 Telegram<br/>location + nearest hospitals"]
 ```
 
 1. A **XIAO ESP32-C6** with an **MPU6050** streams raw motion data (200 Hz, ±16 g, ±2000 °/s) to the phone.
@@ -152,7 +152,7 @@ One big button on the home screen; everything else lives in Settings and saves a
 |---|---|---|
 | 0 s | **Fall detected**, vibration | standing the bike up (2 s) or **I'm OK** |
 | 15 s | **Are you OK?** siren, vibration, flashlight | **I'm OK** |
-| 45 s | **Getting help**: Telegram message + map location (retries ~5 min) | – |
+| 45 s | **Getting help**: Telegram message + map location + the **3 nearest hospitals** and the 119 ambulance number (retries ~5 min) | – |
 
 Setup guide: [docs/PHONE_SETUP.md](docs/PHONE_SETUP.md)
 
@@ -206,3 +206,8 @@ python tools\train.py data\kh1 data\v6 --pool data\kh_pool
 
 Textures, sky and tree models in the Unreal viewer are from [Poly Haven](https://polyhaven.com) (CC0) and are
 downloaded by `tools/fetch_assets.py`, not stored here.
+
+Hospital positions (`android/app/src/main/assets/hospitals.csv`): © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+(ODbL) and the Cambodian Ministry of Health via
+[Open Development Cambodia](https://data.opendevelopmentcambodia.net/dataset/health-facility-of-cambodia-2010) (CC BY).
+Made by `tools/make_hospitals.py`.

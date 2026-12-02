@@ -96,7 +96,8 @@ And a normal ride with a big pothole: the score barely moves and nothing trigger
 - **Arming**: the app only watches for falls after the bike has been upright for 0.5 s.
 - **Quiet wait** (15 s): if you stand the bike up (2 s upright) or tap **I'm OK**, nothing rings.
 - **Siren** (30 s): loud alarm, vibration and flashlight with a big **I'm OK** button.
-- **Telegram**: your name, a Google Maps link and the location, retried for about 5 minutes without internet.
+- **Telegram**: your name, a Google Maps link and the location, the ambulance number (119) and the three nearest
+  hospitals with a route to each. Retried for about 5 minutes without internet.
 
 ## 8. Limits and next steps
 

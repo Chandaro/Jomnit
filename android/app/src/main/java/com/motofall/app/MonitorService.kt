@@ -700,16 +700,13 @@ class MonitorService : Service() {
             return
         }
         thread {
+            val hospitals = Hospitals.load(this)
             var tries = 0
             while (tries < 23 && MonitorState.alarm == MonitorState.Alarm.SENDING) {
                 tries++
                 val loc = location ?: lastKnown()
                 val time = SimpleDateFormat("HH:mm", Locale.US).format(Date())
-                val where = if (loc != null)
-                    String.format(Locale.US, "Location: https://maps.google.com/?q=%.6f,%.6f (accuracy about %.0f m)", loc.latitude, loc.longitude, loc.accuracy)
-                else "Location: not available yet"
-                val text = "MOTORBIKE CRASH ALERT\n$who's motorbike fell and stayed down, and the rider did not answer the alarm " +
-                    "(sent at $time).\n$where\nPlease call or go to them now."
+                val text = AlertText.build(who, time, loc?.latitude, loc?.longitude, loc?.accuracy ?: 0f, hospitals)
                 val r = Telegram.sendText(token, chat, text)
                 if (r.ok) {
                     if (loc != null) Telegram.sendLocation(token, chat, loc.latitude, loc.longitude)

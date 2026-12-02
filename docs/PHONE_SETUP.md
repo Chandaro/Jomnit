@@ -84,6 +84,17 @@ On the home screen, or in **Settings → Phone settings**:
 
 Both times are in **Settings → Alarm**. **Try the alarm** plays the siren without sending anything.
 
+## Nearest hospitals in the message
+
+The Telegram message also has the 119 ambulance number and the three nearest hospitals, each with its distance and a
+route link. The list of 92 general hospitals in Cambodia is inside the app, so finding them needs no internet.
+
+- It's for the people who get the message. The app does **not** contact hospitals or ambulances itself.
+- Distances are straight lines. The nearest hospital is not always the best one for a serious injury: ask 119.
+- Part of the list is from 2010, so a hospital may have moved. Only five have a phone number, because only numbers on
+  official government lists are used.
+- More than 100 km from all of them (another country), the message says to call the local ambulance instead.
+
 ## Ride recordings
 
 With **Save ride recordings** on (Settings → Advanced), each ride is saved as a CSV (200 rows a second, bike axes,
