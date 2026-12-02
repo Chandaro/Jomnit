@@ -130,12 +130,23 @@ interactive version: [docs/fall_detector_story.html](docs/fall_detector_story.ht
 
 ## On the bike: board + phone
 
+### The app
+
+<img src="media/app_screens.jpg" alt="Moto Fall Alert app screens">
+
+<sub>Left to right: riding and protected · emergency contact (Telegram) · alarm times and sensor position · phone settings.
+One big button on the home screen; everything else lives in Settings and saves automatically.</sub>
+
+### Wiring
+
 | MPU6050 | XIAO ESP32-C6 |
 |---|---|
 | VCC | 3V3 |
 | GND | GND |
 | SDA | D4 |
 | SCL | D5 |
+
+### After a fall
 
 | Time after the fall | What happens | Cancel by |
 |---|---|---|
