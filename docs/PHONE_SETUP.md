@@ -36,7 +36,8 @@ Low Energy as **XIAO-MPU6050**. If it crashes it writes the error to `error.txt`
 
 ## 3. Install the app
 
-1. Copy `MotoFallAlert-debug.apk` to the phone (from a GitHub release, or build it with `android/build_apk.cmd`).
+1. On the phone, download [`MotoFallAlert.apk`](https://github.com/Chandaro/Jomnit/raw/main/download/MotoFallAlert.apk)
+   (or build it with `android/build_apk.cmd`).
 2. Open it and allow "install unknown apps" when asked.
 3. Open **Moto Fall Alert**. The home screen lists what is left to set up under **Finish setup**.
 

@@ -15,6 +15,10 @@
 
 *Too fast into a turn: the scooter's tyres lose grip and it slides into parked motorbikes. Nothing is scripted; the bike falls when the tyre physics says so. ([MP4](media/sim_crash_behind.mp4))*
 
+### [⬇️ Download the Android app (APK, 1.1 MB)](https://github.com/Chandaro/Jomnit/raw/main/download/MotoFallAlert.apk)
+
+Android 8 or newer · needs the sensor board · [how to set it up](docs/PHONE_SETUP.md)
+
 </div>
 
 ---
@@ -180,7 +184,8 @@ python tools\train.py data\kh1 data\v6 --pool data\kh_pool
 .\watch.ps1                       # watch it ride in Unreal
 ```
 
-**Build the app:** `android\build_apk.cmd` (Android SDK + JDK 17).
+**Get the app:** [download the APK](https://github.com/Chandaro/Jomnit/raw/main/download/MotoFallAlert.apk), or build it with
+`android\build_apk.cmd` (Android SDK + JDK 17). It's a test build, not from the Play Store, so Android asks you to allow the install.
 
 ## Repository map
 
@@ -188,6 +193,7 @@ python tools\train.py data\kh1 data\v6 --pool data\kh_pool
 |---|---|
 | [`firmware/esp32_stream`](firmware/esp32_stream) | MicroPython: MPU6050 at 200 Hz → Bluetooth LE |
 | [`firmware/onboard_detector_micropython`](firmware/onboard_detector_micropython) | Fallback: a 16-tree model on the board itself |
+| [`download/`](download) | The app, ready to install (APK) |
 | [`android/`](android) | **Moto Fall Alert** app (Kotlin, no libraries) |
 | [`model_package/`](model_package) | Trained model, numpy runner, C header, examples |
 | [`Source/`](Source) | Simulator: C++ physics core + Unreal viewer |
