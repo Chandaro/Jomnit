@@ -35,7 +35,7 @@ yield to traffic. Sudden hazards are only reacted to after a human reaction time
 - a city grid with avenues, curbs, sidewalks, painted lines, zebra crossings, manholes, potholes,
   speed bumps, stop signs, parked cars, street lights and buildings
 - a hilly rural loop with bends of 45–400 m radius, gravel shoulders, trees and guardrails
-- road roughness from **ISO 8608** (classes A–D)
+- road roughness from **ISO 8608** (classes A–E; E only on Cambodian side streets and neglected laterite roads, where riders slow down)
 - grip per surface, dry or wet: asphalt, wet paint, manholes, gravel, oil, sand, grass
 - traffic that sees the motorcycle
 
@@ -207,7 +207,10 @@ real-world size. The motorcycle and cars are built in code (`MotoBike.cpp`, `Wor
 ## Limits
 
 - Everything is tested on simulated data. Before relying on it, record about 10 minutes of real
-  riding with your own ESP32-C6 + MPU6050 (`python tools\train.py data\seed21 --vibration real.csv`).
+  riding with your own ESP32-C6 + MPU6050 (`python tools\train.py data\seed21 --vibration real.csv`,
+  see [what to record](PHONE_SETUP.md#ride-recordings)). 60% of the simulated rides then get real vibration,
+  quiet pieces at low speed and strong ones at high speed. `tools\check_vibration.py` checks that code.
+  The shipped model was trained before class E roads were added, so regenerating `data\kh1` gives different rides.
   Then test real slow tip-overs onto mats.
 - A real dataset exists for checking it: IFSTTAR "Dataset on powered two wheelers fall and critical
   events detection" (Boubezoul et al., Data in Brief 2019, doi:10.1016/j.dib.2019.103828), with

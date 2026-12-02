@@ -200,6 +200,7 @@ void World::AddCity(Rng& rng)
 		double r = rng.U();
 		E.iso = r < 0.05 ? 0 : (r < 0.55 ? 1 : (r < 0.9 ? 2 : 3));
 		if (cambodia) { E.iso = r < 0.4 ? 1 : (r < 0.85 ? 2 : 3); E.speedLimit = avenue ? 13.9 : 11.1; E.curbH = 0.15; } // 40-50 km/h, worn streets, high kerbs
+		if (cambodia && !avenue && r >= 0.92) { E.iso = 4; E.speedLimit = 7.0; } // broken-up side streets (class E): riders slow to ~25 km/h
 		MakeProfile(E, rng);
 	};
 	for (int i = 0; i < N; ++i)
@@ -323,13 +324,15 @@ void World::AddTrails(Rng& rng)
 		int e = AddEdge(loopNodes[k], loopNodes[k + 1], xs, ys, rng, false);
 		Edge& E = edges[e];
 		E.trail = true; E.lanesEach = 1; E.laneW = 2.5; E.parkW = 0; E.halfW = 1.6; E.sideW = 0; E.curbH = 0;
-		E.speedLimit = 11.0; E.iso = rng.P(0.6) ? 2 : 3; // gravel/dirt road: ISO class C-D
+		const double rough = rng.U();
+		E.speedLimit = 11.0; E.iso = rough < 0.6 ? 2 : 3; // gravel/dirt road: ISO class C-D
 		if (cambodia)
 		{
 			// Red laterite road (most rural roads in Cambodia): 5-7 m wide, crowned, washboard ripples,
 			// wheel ruts from trucks, raised a little above the paddies, concrete slabs through villages
 			E.kind = Edge::Laterite; E.halfW = rng.U(2.5, 3.5); E.laneW = 2.0 * E.halfW / 2; E.sideW = rng.U(0.5, 1.0);
 			E.embank = rng.U(0.4, 0.9); E.speedLimit = 13.9;
+			if (rough >= 0.85) { E.iso = 4; E.speedLimit = 8.3; } // neglected after the rains: class E, ~30 km/h
 			E.washA = rng.P(0.75) ? rng.U(0.006, 0.02) : 0.0; E.washL = rng.U(0.55, 1.0);
 			E.rutDepth = rng.P(0.6) ? rng.U(0.015, 0.05) : 0.0;
 			for (double sv = rng.U(150.0, 500.0); sv < E.length - 300; sv += rng.U(600.0, 1400.0))

@@ -88,12 +88,21 @@ Both times are in **Settings → Alarm**. **Try the alarm** plays the siren with
 
 With **Save ride recordings** on (Settings → Advanced), each ride is saved as a CSV (200 rows a second, bike axes,
 same columns as the simulator) in `Android/data/com.motofall.app/files/rides`. Copy them to the PC to check and
-retrain the model on real roads:
+retrain the model with your bike's real vibration:
 
 ```
-python tools/train.py data/kh1 data/v6 --pool data/kh_pool --vibration <ride>.csv
+python tools/mpu6050_model.py <ride>.csv       # how much of a recording is usable
+python tools/train.py data/kh1 data/v6 --pool data/kh_pool --vibration parked.csv ride.csv
 python tools/replay_phone.py <ride>.csv        # run a recording through the app's exact alarm rules
 ```
+
+What to record, with the sensor fixed to the bike and its position saved in the app:
+
+1. Engine running, bike parked upright **outdoors**: 2 minutes, at idle and then gently revving.
+2. A normal ride of about 10 minutes, including some bumps and rough road.
+
+Training keeps only the fast shaking (above 10 Hz) from moments when the bike is upright and the engine is running.
+It can't tell an engine from a hand shaking the sensor, so don't use recordings made on a desk.
 
 ## Limits
 

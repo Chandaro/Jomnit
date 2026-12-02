@@ -1,6 +1,6 @@
 """Train a motorcycle fall detector on simulated episodes and export it as C for the ESP32-C6.
 
-    python tools/train.py data/seed1 [data/seed2 ...] [--vibration real_idle.csv]
+    python tools/train.py data/seed1 [data/seed2 ...] [--vibration parked.csv ride.csv ...]
 
 Pipeline: simulated ideal IMU -> MPU6050 model (random per episode) -> 1 s windows
 -> 32 features -> Random Forest -> evaluation per window and per ride -> models/fall_model.h
@@ -17,7 +17,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import classification_report
 
 sys.path.insert(0, str(Path(__file__).parent))
-from mpu6050_model import ACC, GYR, FS, apply_mpu6050  # noqa: E402
+from mpu6050_model import ACC, GYR, FS, Vibration, apply_mpu6050  # noqa: E402
 
 WIN = 200          # 1 s window
 HOP = 20           # a decision every 0.1 s
@@ -237,7 +237,8 @@ def export_mpy(model, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folders", nargs="+")
-    ap.add_argument("--vibration", help="CSV recorded on the real bike (idle + riding) to use as vibration")
+    ap.add_argument("--vibration", nargs="+", help="CSVs recorded on the real bike (engine running, parked and riding): "
+                    "their vibration is used in 60%% of the simulated rides")
     ap.add_argument("--augment", type=int, default=2, help="sensor variants per training episode")
     ap.add_argument("--out", default=str(Path(__file__).parent.parent / "models"))
     ap.add_argument("--pool", help="separate simulated rides to mine hard examples from (data engine)")
@@ -249,8 +250,12 @@ def main():
 
     vib = None
     if args.vibration:
-        v = pd.read_csv(args.vibration)[CHANNELS].to_numpy(float)
-        vib = v - v.mean(0)
+        vib = Vibration.load(args.vibration)
+        usable = len(vib.pieces) * Vibration.LEN / FS / 2
+        print(f"real vibration: about {usable:.0f} s usable of {vib.seconds:.0f} s recorded, skipped pieces {vib.skipped}")
+        if usable < 30:
+            ap.error("under 30 s of usable vibration. Record with the sensor position saved in the app, "
+                     "the bike upright and the engine running.")
 
     rng = np.random.default_rng(0)
     eps = load_episodes(args.folders)
