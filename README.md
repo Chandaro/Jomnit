@@ -87,11 +87,6 @@ rechargeable battery.
 
 <img src="media/device_parts.jpg" alt="The open sensor unit held in one hand, with labels: on/off switch, XIAO ESP32-C6, USB-C charger, battery, MPU-6050 and case">
 
-<table>
-<tr>
-<td width="50%"><img src="media/device_in_hand.jpg" alt="The open sensor unit from another angle"><br><sub>The same unit from another angle. The sensor and the charger are lifted out of the case to show them.</sub></td>
-<td width="50%">
-
 | Part | Job |
 |---|---|
 | **MPU-6050** | Measures push and rotation, 200 times a second |
@@ -101,9 +96,9 @@ rechargeable battery.
 | **On/off switch** | Turns the unit on for a ride |
 | **Case** | Holds everything together |
 
-</td>
-</tr>
-</table>
+<img src="media/device_in_hand.jpg" width="75%" alt="The open sensor unit from another angle">
+
+<sub>The same unit from another angle. The sensor, switch and charger are lifted out of the case to show them.</sub>
 
 ## Results
 
