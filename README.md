@@ -2,7 +2,11 @@
 
 # 🏍️ Jomnit · Moto Fall Alert
 
-**Motorbike crash detection with an ESP32-C6 + MPU6050 and an Android phone,<br>trained on 6,000 rides from a physics simulator built for Cambodian roads.**
+### When a rider can't call for help, Jomnit does.
+
+**A small sensor on the motorbike and an Android app that notice a crash, check on the rider,<br>and send family the location and the nearest hospitals.**
+
+Its AI learned from 6,000 rides in a physics simulator we built for Cambodian roads, so nobody had to crash to train it.
 
 ![ESP32-C6](https://img.shields.io/badge/board-XIAO%20ESP32--C6-E7352C)
 ![MPU6050](https://img.shields.io/badge/sensor-MPU6050%20200%20Hz-2bd17e)
@@ -25,6 +29,8 @@ Android 8 or newer · needs the sensor board · [how to set it up](docs/PHONE_SE
 
 ## Contents
 
+- [Why we built it](#why-we-built-it)
+- [What makes it different](#what-makes-it-different)
 - [What it does](#what-it-does)
 - [Results](#results)
 - [How the simulator works](#how-the-simulator-works)
@@ -34,6 +40,29 @@ Android 8 or newer · needs the sensor board · [how to set it up](docs/PHONE_SE
 - [Quick start](#quick-start)
 - [Repository map](#repository-map)
 - [Docs](#docs)
+
+## Why we built it
+
+Road crashes killed **at least 1,307 people in Cambodia** from January to October 2026
+([National Police, reported by The Star](https://www.thestar.com.my/aseanplus/aseanplus-news/2026/11/03/cambodia-traffic-accidents-claim-over-1300-lives-in-first-10-months-of-2026)).
+In the first nine months of 2025, **78% of the people killed were motorcyclists**
+([Cambodianess](https://cambodianess.com/index.php/article/five-people-die-on-cambodias-roads-every-day-teaching-children-to-ride-safely-could-help-change-that)).
+
+A rider who crashes alone, at night or on a quiet road, may not be able to reach for a phone. Jomnit is made for that
+moment: if the bike goes down and the rider doesn't answer, their family finds out **where they are** and
+**where the nearest hospitals are**, without the rider touching anything.
+
+## What makes it different
+
+| | |
+|---|---|
+| 🇰🇭 **Made for Cambodian roads** | Trained on red laterite, potholes, plank bridges, rail crossings, floods and mixed traffic, not only smooth asphalt |
+| 🧪 **Learned without hurting anyone** | Our own physics simulator makes the crashes. Falls aren't scripted: they happen when the tyres lose grip |
+| 🧠 **Knows a pothole from a crash** | 30 decision trees read the motion 10 times a second, then the bike must also stay on its side |
+| 🤫 **Doesn't cry wolf** | Pick the bike up or tap **I'm OK**, and nobody is messaged |
+| 🏥 **Tells family where to go** | Map location, the three nearest of 92 hospitals with routes, and the 119 ambulance number |
+| 📴 **Detects without internet** | The AI and the hospital list are on the phone. Only sending the message needs a connection |
+| 🔓 **Nothing hidden** | Firmware, app, simulator, training code and the trained model are all in this repository |
 
 ## What it does
 
