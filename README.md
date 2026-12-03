@@ -32,6 +32,7 @@ Android 8 or newer · needs the sensor board · [how to set it up](docs/PHONE_SE
 - [Why we built it](#why-we-built-it)
 - [What makes it different](#what-makes-it-different)
 - [What it does](#what-it-does)
+- [The real device](#the-real-device)
 - [Results](#results)
 - [How the simulator works](#how-the-simulator-works)
 - [How the model decides](#how-the-model-decides)
@@ -78,6 +79,31 @@ flowchart LR
 2. The **Android app** runs a **random forest** on the last second of data, ten times a second.
 3. When the model triggers **and** the bike stays on its side, the phone waits quietly, then rings, then sends your
    location to a **Telegram group**. A normal drop you pick up from never rings.
+
+## The real device
+
+Jomnit isn't only a simulation. This is the sensor unit we built: small enough to hold in one hand, with its own
+rechargeable battery.
+
+<img src="media/device_parts.jpg" alt="The open sensor unit held in one hand, with labels: on/off switch, XIAO ESP32-C6, USB-C charger, battery, MPU-6050 and case">
+
+<table>
+<tr>
+<td width="50%"><img src="media/device_in_hand.jpg" alt="The open sensor unit from another angle"><br><sub>The same unit from another angle. The sensor and the charger are lifted out of the case to show them.</sub></td>
+<td width="50%">
+
+| Part | Job |
+|---|---|
+| **MPU-6050** | Measures push and rotation, 200 times a second |
+| **XIAO ESP32-C6** | Reads the sensor and sends the data by Bluetooth |
+| **Battery** | Powers the unit without a cable |
+| **USB-C charger** (4056) | Charges the battery |
+| **On/off switch** | Turns the unit on for a ride |
+| **Case** | Holds everything together |
+
+</td>
+</tr>
+</table>
 
 ## Results
 

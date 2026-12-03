@@ -13,6 +13,14 @@ Back to the [main README](../README.md).
 - An **Android 8+** phone (tested on a POCO F6 Pro, Android 16 / HyperOS 3)
 - A **Telegram** bot and a chat or group to send alerts to
 
+For a unit without a cable, like the one below, also: a small rechargeable battery, a **4056** USB-C charger module, an
+on/off switch and a case.
+
+<img src="../media/device_parts.jpg" width="80%" alt="The open sensor unit with its parts labelled">
+
+> Charge the battery through the charger module, not the XIAO. Switch the unit **off** before plugging a USB cable into
+> the XIAO, so the computer and the battery don't both power it.
+
 ## 1. Wire the board
 
 | MPU6050 | XIAO ESP32-C6 |
