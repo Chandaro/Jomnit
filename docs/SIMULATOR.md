@@ -12,6 +12,8 @@ Core physics (C++, 1 kHz)  ->  ride logs (ideal IMU)  ->  MPU6050 model  ->  Ran
         +-> Unreal Engine 5.7: the same simulation shown live (watch.ps1)
 ```
 
+Checked against known physics, with the sources: [PHYSICS_AND_SOURCES.md](PHYSICS_AND_SOURCES.md).
+
 ## What is simulated (Source/MotoFallSim/Core)
 
 **Motorcycle** (`Moto.cpp`): a rigid frame + rider with real geometry (1.40 m wheelbase, 24 deg caster,
@@ -90,8 +92,9 @@ See [PHONE_SETUP.md](PHONE_SETUP.md).
 ## Cambodia (default world)
 
 `--cambodia` (console) / `-cambodia` (Unreal, on by default in `watch.ps1`) builds roads, traffic and riders
-modelled on Cambodia. Motorcycle riders are about 79% of Cambodian road deaths; the main causes recorded are
-speeding, right-of-way violations (~22%) and wrong-way riding (~12%). About 82% of rural roads are unpaved laterite.
+modelled on Cambodia. Motorcycle riders are about 70–80% of Cambodian road deaths. The main crash causes recorded in 2025 are
+speeding (49%), not giving way (21%) and not keeping to the correct side (11%). About 82% of rural roads are unpaved
+([sources](PHYSICS_AND_SOURCES.md)).
 
 **Roads:**
 - **Phnom Penh–style streets:** few stop signs, worn surfaces, high kerbs, rows of parked motorbikes and street-food carts, 40–50 km/h.
@@ -160,6 +163,7 @@ python tools\train.py data\seed21                   # -> models\fall_model.h, mo
 ```
 
 Tools:
+- `tools\physics_check.cmd` — compares the simulator with textbook physics
 - `tools\simtest.exe hold 3` — roll-control test
 - `tools\simtest.exe steer 12 2` — countersteer test
 - `tools\simtest.exe probe <seed> <ride>` — replay one ride with full state
@@ -211,6 +215,7 @@ real-world size. The motorcycle and cars are built in code (`MotoBike.cpp`, `Wor
   see [what to record](PHONE_SETUP.md#ride-recordings)). 60% of the simulated rides then get real vibration,
   quiet pieces at low speed and strong ones at high speed. `tools\check_vibration.py` checks that code.
   The shipped model was trained before class E roads were added, so regenerating `data\kh1` gives different rides.
+  Tyre forces were also corrected after training ([what changed](PHYSICS_AND_SOURCES.md#2-what-the-check-found)).
   Then test real slow tip-overs onto mats.
 - A real dataset exists for checking it: IFSTTAR "Dataset on powered two wheelers fall and critical
   events detection" (Boubezoul et al., Data in Brief 2019, doi:10.1016/j.dib.2019.103828), with

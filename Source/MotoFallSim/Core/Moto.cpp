@@ -244,7 +244,6 @@ void Moto::Wheel(const World& w, bool front, double dt, V3& F, V3& T)
 				const double fall = 1.0 - 0.2 * std::min(1.0, (over - 1.0) / 1.5);
 				double sc = Fmax * fall / Fm; Fx *= sc; Fy *= sc; W.xDef *= sc; W.yDef *= sc;
 			}
-			Fx -= P.crr * Fz * Sign(vl) * std::min(1.0, std::fabs(vl) / 0.5);
 			if (g.water > 0.01)
 			{
 				// Water drag on the tyre ploughing through it (bow wave): 0.5 rho Cd w h v^2
@@ -267,7 +266,7 @@ void Moto::Wheel(const World& w, bool front, double dt, V3& F, V3& T)
 		double Tb = (front ? ctl.brakeF : ctl.brakeR) * (front ? P.brakeTorqueF : P.brakeTorqueR);
 		if (!riderOn) Tb = 0;
 		if (P.abs && W.slipRatio < -0.10 && vl > 2.0) Tb *= 0.2;
-		W.w += (Tdrive - Fx * R) / Iw * dt;
+		W.w += (Tdrive - Fx * R - P.crr * Fz * R * Clamp(W.w * R / 0.5, -1.0, 1.0)) / Iw * dt;
 		double dw = Tb / Iw * dt;
 		if (std::fabs(W.w) <= dw) { W.w = 0; W.locked = Tb > 0 && std::fabs(vl) > 0.5; }
 		else { W.w -= Sign(W.w) * dw; W.locked = false; }
@@ -288,7 +287,7 @@ void Moto::Wheel(const World& w, bool front, double dt, V3& F, V3& T)
 	const V3 Fsus = axisW * FframeAx;
 	const V3 Fperp = Ft - axisW * FtAx;
 	F += Fsus + Fperp;
-	T += (C - X).Cross(Fsus) + (Pc - X).Cross(Fperp);
+	T += (Pc - X).Cross(Fsus + Fperp);
 
 	// Gyroscopic reaction of the spinning wheel on the frame
 	const V3 H = n * ((front ? P.IwF : P.IwR) * W.w);

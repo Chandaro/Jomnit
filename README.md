@@ -120,6 +120,9 @@ Measured on **1,196 simulated rides the model never saw** (441,297 decisions):
 
 ## How the simulator works
 
+> **Is the physics real?** We checked it against known formulas and standards: gravity, cornering, braking, coasting,
+> falling, sliding and ISO 8608 road roughness. See **[the checks, the sources and what we estimated](docs/PHYSICS_AND_SOURCES.md)**.
+
 Real crashes are dangerous to record, so the training data comes from a physics simulator: a **C++ core at
 1 kHz**, shown live in **Unreal Engine 5.7**.
 

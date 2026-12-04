@@ -28,7 +28,7 @@ sensor position, so the model can't memorise one bike.
 |---|---|
 | ![road](../media/sim_cambodia_road.jpg) | ![showroom](../media/sim_showroom.jpg) |
 
-- **6,000 rides** for learning: 4,000 on Cambodian roads + 2,000 general.
+- **6,000 rides**: 4,000 on Cambodian roads + 2,000 general. 4 of 5 are for learning, 1 of 5 for testing.
 - Each ride writes the sensor data plus the **answer key**: the exact moment the crash happened.
 - A sensor model adds real MPU6050 effects (noise, offset, range limits).
 
